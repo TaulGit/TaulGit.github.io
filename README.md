@@ -35,4 +35,28 @@ npm run build
 - `scene.js` 负责相机、光照与渲染，`animation.js` 和 `display.js` 负责动态屏幕与水流。只修改渲染逻辑时可运行 `npm run bundle`。
 - `load.js` 优先在 Worker 中组装模型。无 WebGL 2 时显示同一场景的昼夜静态图，作品与履历可直接访问。
 
-字体 Outfit、Lucide 图标、Three.js 的许可文件位于 `assets/sky/`。天空与作品插画使用图像生成工具制作，浮岛与分享图来自实时场景。
+字体 Outfit、Lucide 图标、Three.js 的许可文件位于 `assets/sky/`。天空背景由图像生成工具制作，浮岛、武汉和信箱均来自本站的三维模型。
+
+## 作品放映室与数据来源
+
+- `#routeai` 用 `src/wuhan.js` 搭建三个微缩景点，`src/postcard.js` 控制视角、步行角色与游船。`npm run build` 同时生成武汉模型的环境光遮蔽文件 `assets/studio/wuhan.bin`。步行与费用沿用项目的武汉离线样例，模型没有地图比例尺。
+- `#assistant` 的三个无声交互片段取自 [出差助手演示视频与制作脚本](https://github.com/TaulGit/business-trip-assistant-videos)，分别是语音计划、出差中随时记、本周出差总结。展示数据是演示内容。部门周报 Skill 是另一个项目。
+- `#doopoo` 使用原站产品截图，另有一段可重放的路由机制示意，不调用线上服务。
+- `#games` 使用我在浏览器里的实机录制。游戏源代码分别是 [花灯里](https://github.com/TaulGit/huadeng-lane)、[拼豆魔法屋](https://github.com/TaulGit/BeadBound)、[末班车](https://github.com/TaulGit/last-bus) 和 [编号 007](https://github.com/TaulGit/archive-007-last-handover)。
+- `#publications` 展示本科项目里三处景区各四条三元组。节点使用简称，分类名省略了编码。背景散点只作装饰。侯官村组图节选自 2023 年团队调研报告。
+- `assets/studio/studio.js` 管理可见性、交互演示和播放状态。页面尊重系统的减少动态效果设置。视频在访客滚动到附近或主动播放时才载入。首页短片只在主动播放时请求。
+
+## 重制短片与静态预览
+
+在仓库根目录启动上文的本地服务。渲染脚本使用 Node.js、Chrome、Playwright、FFmpeg、Python 和 NumPy。用下面的命令生成短片，或在最后加 `--preview` 查看代表帧。也可以通过环境变量 `FFMPEG` 指定执行文件，`REEL_TMP` 指定已存在的工作目录。
+
+```sh
+cd src
+npm ci
+npm install --no-save playwright
+python -m pip install numpy
+node reel/posters.cjs
+node reel/render.cjs
+```
+
+`src/reel/cut.js` 定义 36 秒时间线，复用主页两个 3D 场景和原始项目视频。`score.py` 合成双声道配乐，不依赖外部音乐样本。渲染结果位于 `assets/studio/taul.mp4`。静态图脚本复用 `src/mail.js` 和武汉模型生成信箱及武汉预览。Windows 下重制中文短片时使用微软雅黑。

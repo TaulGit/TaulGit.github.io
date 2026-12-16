@@ -151,3 +151,4 @@ export async function mount(stage,canvas,onFrame=()=>{}) {
     }
   };
 }
+export {postcard} from './postcard.js';

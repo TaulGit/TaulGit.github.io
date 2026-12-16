@@ -135,22 +135,26 @@ $('#audio').onclick=async()=>{
     else{clearInterval(sequence);setTimeout(()=>{if(!sounding)audio.suspend()},680)}
   }catch{notify('此浏览器暂时无法播放环境音')}
 };
-document.addEventListener('visibilitychange',()=>{if(audio&&sounding)document.hidden?audio.suspend():audio.resume()});
+function syncAmbience(){
+  if(audio&&sounding)(document.hidden||document.querySelector('#projection[open]'))?audio.suspend():audio.resume().catch(()=>{});
+}
+document.addEventListener('visibilitychange',syncAmbience);
+new MutationObserver(syncAmbience).observe($('#projection'),{attributes:true,attributeFilter:['open']});
 
 const tour=$('.tour'), panel=$('.tour-card'), hint=$('.hint');
 const wide=()=>matchMedia('(min-width:781px) and (min-aspect-ratio: 11/10), (min-width:1201px), (max-height:570px) and (orientation:landscape)').matches;
 const scenes={
   pc:{name:'AI 作品集',en:'01 / Desktop',yaw:-.34,pitch:.18,zoom:2.29,target:[-.38,2.43,.42],
     text:'用多 Agent 规划一趟旅行，或跟着剧本完成一段 AI 漫剧创作。',
-    links:[['RouteAI 回放','portfolio/routeai.html#recording'],['Doopoo','portfolio.html#doopoo']]},
+    links:[['RouteAI 回放','portfolio/routeai.html#recording'],['Doopoo','#doopoo']]},
   game:{name:'星匣游戏创作',en:'02 / Arcade',yaw:.43,pitch:.26,zoom:3.12,target:[-2.83,1,.88],
     text:'从玩法、画面到声音，我把不同题材的创意做成可以在网页里玩的游戏。',
-    links:[['去星匣试玩','https://game.virtualoverapp.com/user/46900']]},
+    links:[['实机放映厅','#games'],['去星匣试玩','https://game.virtualoverapp.com/user/46900']]},
   fan:{name:'学术成果',en:'03 / Research',yaw:.64,pitch:.18,zoom:2.05,target:[2.56,3.31,-1.7],
     text:'我关注 NLP、后训练与 AI 应用，研究涉及实体识别、知识图谱和旅游资源分类。',links:[['阅读研究记录','#publications']]},
   mail:{name:'联系我',en:'04 / Mailbox',yaw:-.19,pitch:.18,zoom:3.08,target:[2.77,1.03,1.73]},
   camp:{name:'关于我',en:'05 / Campsite',yaw:2.99,pitch:.22,zoom:2.56,target:[-.51,.91,-2.42],
-    text:'我是 Taul，在杭州电子科技大学读硕士。本科就读于福州大学，专业是信息管理与信息系统。',links:[['个人经历','#about'],['技能与荣誉','#skills']]},
+    text:'我是廖望，也叫 Taul，在杭州电子科技大学读硕士。本科就读于福州大学，专业是信息管理与信息系统。',links:[['关于我','#about'],['实习经历','#experience']]},
   pet:{name:'橘猫的午休',en:'06 / Cat nap',yaw:-.18,pitch:.188,zoom:3.69,target:[-.15,4.19,.41],
     text:'嘘，小家伙正趴在显示器上睡觉。'}
 };
@@ -372,7 +376,7 @@ document.addEventListener('keydown',e=>{
 });
 function staticView(){
   if(entered)exit();
-  const destinations={pc:'portfolio',game:'portfolio',fan:'publications',mail:'contact',camp:'about',pet:'about'};
+  const destinations={pc:'portfolio',game:'games',fan:'publications',mail:'contact',camp:'about',pet:'about'};
   const destination=destinations[location.hash.slice(8)];
   if(destination)$('#'+destination).scrollIntoView();
   body.classList.remove('interactive');stage.classList.remove('ready','turned');
@@ -447,7 +451,14 @@ async function showDesktop() {
       program.innerHTML=`<h2>AI 漫剧平台</h2>
         <p>我参与了从剧本、角色到分镜和时间轴的全栈开发。平台上线后日均 500+ 次调用。</p>
         <a class="text-link" href="https://doopoo.ai/" target="_blank" rel="noopener noreferrer">访问产品 ${icon('ArrowUpRight')}</a>
-        <a class="text-link" href="portfolio.html#doopoo">项目介绍 ${icon('ArrowUpRight')}</a>`;
+        <a class="text-link" href="#doopoo">项目介绍 ${icon('ArrowUpRight')}</a>`;
+      $('a[href="#doopoo"]',program).onclick=e=>{
+        if(e.metaKey||e.ctrlKey)return;
+        e.preventDefault();
+        history.replaceState(null,'','#doopoo');
+        exit();
+        $('#doopoo').scrollIntoView();
+      };
       if(!productImage){
         productImage=new Image();productImage.src='assets/doopoo-platform.jpg';
       }

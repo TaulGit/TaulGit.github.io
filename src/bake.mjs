@@ -3,7 +3,8 @@
 import { makeModel } from './model.js';
 import { vec, tau, sin, cos } from './shapes.js';
 import { writeFileSync } from 'node:fs';
-const {geometry}=makeModel();
+const city=process.argv.includes('--city');
+const {geometry}=city?(await import('./wuhan.js')).makeCity():makeModel();
 const {position,normal}=geometry.attributes;
 const count=position.count, indices=geometry.index.array;
 console.log(count, 'vertices,',indices.length/3,'triangles');
@@ -49,4 +50,4 @@ for(let k=0;k<total;k++) {
   }
 }
 const out=Uint8Array.from(visible,(v,i)=>Math.round(255*v/(weight[i]||1)));
-writeFileSync('../assets/sky/light.bin',out);
+writeFileSync(city?'../assets/studio/wuhan.bin':'../assets/sky/light.bin',out);

@@ -5,7 +5,7 @@
   "description": "Three.js miniature studio for Taul's portfolio",
   "type": "module",
   "scripts": {
-    "build": "node bake.mjs && node build.mjs",
+    "build": "node bake.mjs && node bake.mjs --city && node build.mjs",
     "bundle": "node build.mjs"
   },
   "devDependencies": {

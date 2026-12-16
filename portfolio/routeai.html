@@ -14,6 +14,7 @@
   <script src="../assets/portfolio.js" defer></script>
   <title>RouteAI · 可恢复的多 Agent 旅行规划 — Taul</title>
   <link rel="stylesheet" href="../assets/sky/reading.css" />
+<script type="module" src="../assets/sky/reading.js"></script>
 </head>
 <body data-demo-src="../assets/routeai-demo.json">
   <a class="skip-link" href="#main">跳到案例内容</a>
@@ -24,12 +25,12 @@
   <main class="container" id="main">
     <nav class="breadcrumb" aria-label="面包屑导航"><a href="../portfolio.html">精选作品</a><span aria-hidden="true">/</span><span>01 · RouteAI</span></nav>
     <section class="case-hero" aria-labelledby="case-title">
-      <div><p class="eyebrow">A travel planning agent</p><h1 id="case-title">Route<span>AI</span></h1><p class="subheading">好的行程，<br />应该经得起检查，也能接着规划。</p></div>
-      <div><p class="lead">从一次性的行程回答，到有来源、可审核、能恢复的旅行工作流。这次重构聚焦 Agent 在真实产品中需要面对的决策、约束与中断。</p><div class="action-row"><a class="button" href="#recording">回放离线示例 <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/TaulGit/Route-AI" target="_blank" rel="noopener noreferrer">查看源码 <span aria-hidden="true">↗</span></a></div></div>
+      <div><p class="eyebrow">A travel planning agent</p><h1 id="case-title">Route<span>AI</span></h1><p class="subheading">旅行排到一半，<br />下次打开还能接着改。</p></div>
+      <div><p class="lead">我让多个 Agent 分头找景点，再用程序核对时间、费用和候选地点。遇到缺失信息就先停下来追问，等用户确认后再继续。</p><div class="action-row"><a class="button" href="#recording">回放离线示例 <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/TaulGit/Route-AI" target="_blank" rel="noopener noreferrer">查看源码 <span aria-hidden="true">↗</span></a></div></div>
     </section>
     <dl class="case-meta"><div><dt>Project</dt><dd>同城一日游规划</dd></div><div><dt>Practice</dt><dd>Agent 编排 · 全栈实现</dd></div><div><dt>Timeline</dt><dd>2026.03–06 / 10 月重构</dd></div><div><dt>Stack</dt><dd>LangGraph · FastAPI · Vue 3</dd></div></dl>
-    <figure class="case-cover"><img src="../assets/routeai-cover.svg" alt="RouteAI 产品示意，路线工作台与 Agent 编排状态" width="1200" height="750" fetchpriority="high" /></figure>
-    <div class="cover-caption"><span>工作台视觉示意 · 交互执行记录见下方回放</span><span>01 / AI APPLICATION ENGINEERING</span></div>
+    <figure class="case-cover city-card"><img src="../assets/studio/wuhan.webp" alt="武汉三站行程，黄鹤楼、户部巷、昙华林的 3D 微缩模型" width="1440" height="980" fetchpriority="high"><canvas aria-hidden="true"></canvas><a href="../index.html#routeai">探索三个地点 ↗</a></figure>
+    <div class="cover-caption"><span>武汉微缩模型 · 位置与路线为离线示意</span><span>01 / AI APPLICATION ENGINEERING</span></div>
 
     <section class="case-section" id="problem" aria-labelledby="problem-title">
       <div class="section-label"><span class="section-index">01</span><h2>从什么问题出发</h2><p class="eyebrow">The question</p></div>
