@@ -59,7 +59,7 @@ img{max-width:100%;height:auto;display:block}
 #header.open #hamburger .X,#audio[aria-pressed=true] .Volume2,#pause[aria-pressed=true] .Play,[data-theme=dark] :is(#theme,#light) .Sun{display:block}
 
 /* The first viewport is also the 3D viewer. */
-.hero{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:650px;background:#bee2ff;--size:min(62.5vw,98svh);--cx:68.1%;--cy:50.2%}
+.hero{position:relative;isolation:isolate;overflow:hidden;overflow:clip;height:100svh;min-height:650px;background:#bee2ff;--size:min(62.5vw,98svh);--cx:68.1%;--cy:50.2%}
 .sky,.veil{position:absolute;inset:0;pointer-events:none}
 .sky{background:url(day.webp) center bottom/100% 100% no-repeat;z-index:-3}
 .sky.night{opacity:0;transition:opacity .65s}
@@ -86,10 +86,11 @@ h1{display:flex;flex-direction:column;align-items:flex-start}
 .cta .primary .icon{stroke-width:2.4}
 #stage{position:absolute;width:var(--size);aspect-ratio:1;top:var(--cy);left:var(--cx);transform:translate(-50%,-50%);user-select:none;-webkit-user-select:none}
 #world,.poster{width:100%;height:100%;position:absolute;inset:0}
-.poster{pointer-events:none}
+.poster{pointer-events:none;overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:contain}
 #world{display:block;touch-action:pan-y pinch-zoom;cursor:grab;outline-offset:-10px;opacity:0}
 .ready #world{opacity:1}
-.ready .poster{visibility:hidden}
+.ready .poster{display:none}
 #world.over{cursor:pointer}
 #world.held{cursor:grabbing}
 .spot,.hint{position:absolute;display:flex;align-items:center;gap:.51em;padding:.59em 1.02em;color:var(--ink);font-size:clamp(12px,.95vw,16px);font-weight:600;line-height:1.3;border-radius:100px;background:var(--nav);backdrop-filter:blur(9px);box-shadow:var(--shadow);border:1px solid var(--border);white-space:nowrap}
