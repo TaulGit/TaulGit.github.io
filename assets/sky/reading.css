@@ -1,0 +1,60 @@
+/* Shared identity for the reading pages. */
+@font-face{font-family:Outfit;src:url(outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root {
+  --bg:#f6faff;--surface:#fff;--surface-strong:#fff;--text:#112547;--muted:#465e7a;
+  --line:#d9e5f2;--faint:#edf4fb;--accent:#185ce2;--accent-strong:#124ec6;--accent-soft:#e1edff;
+  --gold:#935119;--warm:#935119;--warm-soft:#fff0db;--navy:#1a365c;--cover:#e0ebf7;
+  --sans:Outfit,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;--serif:var(--sans);
+  --shadow:0 12px 48px #173d7212;
+}
+html[data-theme=dark] {
+  --bg:#0b1527;--surface:#13213a;--surface-strong:#13213a;--text:#f4f8ff;--muted:#bdcfe5;
+  --line:#2c3c56;--faint:#152643;--accent:#8cc5ff;--accent-strong:#a5d1ff;--accent-soft:#1e3453;
+  --gold:#fcb979;--warm:#fcb979;--warm-soft:#392b28;--navy:#bfdafa;--cover:#1e3453;
+}
+@media screen {
+  body{background:radial-gradient(ellipse 70% 520px at 0 0,var(--accent-soft),transparent),var(--bg);font-family:var(--sans)}
+  body:before{display:none}
+  .brand{display:inline-flex;align-items:center;font:780 1.78rem var(--sans);letter-spacing:-.045em}
+  .brand:before{content:"";display:block;flex:none;width:37px;height:37px;background:center/contain no-repeat url(../../favicon.svg);margin-right:9px}
+  .brand span{display:none}
+  .nav-links>a{font-size:.91rem;font-weight:550}
+  .theme-button,.icon-button{background:var(--accent-soft);border:0;border-radius:50%}
+  h1,h2,h3,h4,.thesis,.closing p,.source-icon,.question-number,.risk-formula{font-family:var(--sans)}
+  h1,h2,h3{font-weight:690}
+  .index-hero h1,.case-hero h1{font-weight:760;letter-spacing:-.052em}
+  .case-hero h1 span{letter-spacing:inherit;font-style:normal}
+  .index-hero h1 em,.case-hero h1 span{color:var(--accent)}
+  .featured-visual,.case-cover,.work-visual,.replay-shell,.summary-card{border-radius:24px;box-shadow:var(--shadow)}
+  .featured-visual,.work-visual{aspect-ratio:1.5}
+  .work-visual img{object-fit:cover}
+  .featured-copy h2,.work-card-copy h2{letter-spacing:-.042em}
+  .button,.tag,.context-pill,.stage-status,.step-arrow{border-radius:99px}
+  .tag,.context-pill{font-size:.74rem;background:var(--surface)}
+  .work-description,.featured-copy .description,.decision-row p,.section-content>.lead{font-size:.97rem}
+  .text-link,.button,.replay-description{font-size:.9rem}
+  .eyebrow,.section-index{font-size:.78rem}
+  .project-proof strong,.evidence-number strong{font-weight:640}
+  .project-proof span,.evidence-number span,.case-meta dt,.small-note,.cover-caption,.replay-steps button,.trace-list li,.site-footer{font-size:.76rem}
+  .step-arrow,.replay-controls .button{min-height:40px;min-width:40px}
+  .answer .question-number,.source-icon{background:#1b5cd8}
+  .flow,.case-meta,.work-grid,.prose,.limits{overflow-wrap:anywhere}
+  .article-body,.replay-body,.section-content,.replay-detail,.replay-trace,.work-card-copy{min-width:0}
+}
+@media(max-width:760px){
+  .brand{font-size:1.45rem}.brand:before{width:31px;height:31px;margin-right:6px}
+  .nav-links>a{font-size:.81rem}
+  .project-proof span,.evidence-number span,.replay-steps button{font-size:.68rem}
+  .replay-detail h3{font-size:1.2rem}
+  .featured-visual,.case-cover,.work-visual,.replay-shell{border-radius:18px}
+  .evidence-number strong{font-size:1.83rem}
+  .project-proof strong{font-size:1.29rem}
+}
+@media(max-width:370px){
+  .nav-links{gap:10px}
+  .nav-links>a{font-size:.74rem}
+  .replay-controls .button{padding-inline:10px}
+  .step-arrow{min-width:33px}
+  .project-proof{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{transition:none!important}}

@@ -1,0 +1,15 @@
+{
+  "name": "taul-sky",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Three.js miniature studio for Taul's portfolio",
+  "type": "module",
+  "scripts": {
+    "build": "node bake.mjs && node build.mjs",
+    "bundle": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.180.0"
+  }
+}
