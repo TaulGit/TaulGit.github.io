@@ -225,16 +225,26 @@ function openStudy(key,initial,model=0){
       if(moved)viewport.scrollTo(drag.left-dx,drag.top-dy);
     });
     photo.addEventListener('lostpointercapture',()=>{drag=null});
-    photo.onclick=event=>{if(!moved||!event.detail)zoom(!zoomed,event);moved=false};
-    let down;
+    let down,lastTap=-1000;
+    photo.onclick=event=>{
+      if(event.detail&&performance.now()-lastTap<480)return;
+      if(!moved||!event.detail)zoom(!zoomed,event);
+      moved=false;
+    };
     photo.addEventListener('touchstart',event=>{
       down=event.touches.length===1&&!zoomed?event.touches[0]:null;
     },{passive:true});
+    photo.addEventListener('touchcancel',()=>{down=null},{passive:true});
     photo.addEventListener('touchend',event=>{
       if(!down||event.touches.length)return;
       const point=event.changedTouches[0],dx=point.clientX-down.clientX;
       if(Math.abs(dx)>54&&Math.abs(point.clientY-down.clientY)<Math.abs(dx)*.55){
         event.preventDefault();change(selection+(dx<0?1:-1));
+      }else if(Math.hypot(dx,point.clientY-down.clientY)<9){
+        // Chrome can suppress a synthesized click just after a horizontal swipe.
+        event.preventDefault();
+        lastTap=performance.now();
+        zoom(true,{detail:1,clientX:point.clientX,clientY:point.clientY});
       }
       down=null;
     },{passive:false});
