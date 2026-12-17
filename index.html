@@ -3,18 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="我是廖望，杭州电子科技大学硕士研究生。来我的 3D 云上工作室，走一趟 RouteAI 的武汉路线，看看出差助手、Doopoo 和我做的网页游戏。">
+  <meta name="description" content="廖望的 3D 云上工作室。探索 AI 应用、独立游戏与研究。">
   <meta name="author" content="廖望 Taul">
   <meta name="theme-color" content="#addaff">
   <meta property="og:title" content="廖望 Taul · AI 产品与应用研发">
   <meta property="og:description" content="欢迎来我的云上工作室，看看我用 AI 做的产品和游戏。">
   <meta property="og:image" content="https://taul-git-github-io.vercel.app/assets/sky/share.jpg">
   <title>廖望 Taul · AI 产品与应用研发</title>
-  <link rel="alternate icon" href="profile.png" type="image/png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/sky/outfit.woff2" as="font" type="font/woff2" crossorigin>
   <script>try { if(localStorage.getItem('liao-wang-theme')==='dark') document.documentElement.dataset.theme='dark' }catch{}</script>
+  <script>
+    if (location.hash || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
+      document.documentElement.classList.add('restore-position')
+    } else {
+      const page = document.documentElement, reveal = () => page.classList.remove('opening')
+      page.classList.add('opening')
+      document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => requestAnimationFrame(reveal)), {once:true})
+      window.addEventListener('hashchange', reveal, {once:true})
+      document.addEventListener('pointerdown', reveal, {once:true,passive:true})
+      document.addEventListener('keydown', reveal, {once:true})
+    }
+  </script>
   <link rel="stylesheet" href="assets/sky/home.css">
+  <link rel="modulepreload" href="assets/sky/prepare.js">
+  <link rel="modulepreload" href="assets/sky/scene.js">
   <link rel="stylesheet" href="assets/studio/studio.css">
   <script type="module" src="assets/sky/home.js"></script>
   <script type="module" src="assets/studio/studio.js"></script>
@@ -53,14 +66,14 @@
           <span class="name">Taul<span>.</span><svg class="rays" aria-hidden="true" viewBox="0 0 64 64"><path d="M10 27Q12 17 17 4M28 35Q37 23 49 16M37 50Q47 46 60 46" fill="none" stroke="currentColor" stroke-width="7.8" stroke-linecap="round"/></svg></span>
         </h1>
         <p class="role-title">AI 产品与应用研发</p>
-        <p class="bio"><span>廖望 · 杭州电子科技大学硕士在读</span><br><span>做实用的 AI，也做有趣的游戏。</span></p>
+        <p class="bio"><span>廖望 · 杭州电子科技大学硕士在读</span><br><span>做实用的 AI，也做好玩的游戏。</span></p>
         <div class="cta">
           <a class="pill primary" href="#portfolio">探索作品 <svg aria-hidden="true" class="icon ArrowDownRight"><use href="#i-ArrowDownRight"/></svg></a>
           <a class="pill ghost reel" href="assets/studio/taul.mp4" data-reel aria-label="播放 36 秒作品短片"><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg> 作品短片</a>
         </div>
       </div>
       <div id="stage" role="group" aria-label="云上工作室 3D 浮岛">
-        <picture class="poster"><img width="1320" height="1320" src="assets/sky/island.webp" alt="橘猫趴在一台微笑的复古电脑上，旁边有掌机、风力发电机和红色信箱。"></picture>
+        <picture class="poster"><source media="(max-width: 760px)" srcset="assets/sky/island-small.webp"><img fetchpriority="high" width="1320" height="1320" src="assets/sky/island.webp" alt="橘猫趴在一台微笑的复古电脑上，旁边有掌机、风力发电机和红色信箱。"></picture>
         <canvas id="world" aria-label="拖动旋转浮岛，方向键调整视角，回车进入探索" role="button"></canvas>
         <div class="spots">
           <a class="spot game" data-point="game" href="#games"><svg aria-hidden="true" class="icon Gamepad2"><use href="#i-Gamepad2"/></svg>游戏作品</a>
@@ -73,17 +86,18 @@
         <a class="location" href="https://ditu.amap.com/search?query=%E6%9D%AD%E5%B7%9E" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="icon MapPin"><use href="#i-MapPin"/></svg>浙江 · 杭州 <span id="clock"></span></a>
         <a class="scroll" href="#portfolio"><svg aria-hidden="true" class="icon Mouse"><use href="#i-Mouse"/></svg>向下滚动</a>
         <div class="view">
-          <span><svg aria-hidden="true" class="icon Rotate3d"><use href="#i-Rotate3d"/></svg>拖动旋转<span class="click-note"> · 点击探索</span></span>
+          <span><svg aria-hidden="true" class="icon Rotate3d"><use href="#i-Rotate3d"/></svg>拖动旋转</span>
           <button type="button" class="round" id="reset" title="重置视角" aria-label="重置视角"><svg aria-hidden="true" class="icon RotateCcw"><use href="#i-RotateCcw"/></svg></button>
-          <button type="button" class="round" id="expand" title="沉浸探索" aria-label="沉浸探索"><svg aria-hidden="true" class="icon Maximize"><use href="#i-Maximize"/></svg></button>
+          <button type="button" class="round" id="expand" title="探索浮岛"><svg aria-hidden="true" class="icon Maximize"><use href="#i-Maximize"/></svg>探索浮岛</button>
           <button type="button" class="round" id="pause" title="暂停动画" aria-label="暂停动画"><svg aria-hidden="true" class="icon Pause"><use href="#i-Pause"/></svg><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
         </div>
       </div>
       <section class="tour" hidden aria-label="探索云上工作室">
         <div class="tour-top">
           <button id="exit" class="pill ghost"><svg aria-hidden="true" class="icon ArrowLeft"><use href="#i-ArrowLeft"/></svg>返回主页</button>
-          <div><button class="round" id="light" title="切换昼夜" aria-label="切换昼夜"><svg aria-hidden="true" class="icon Sun"><use href="#i-Sun"/></svg><svg aria-hidden="true" class="icon Moon"><use href="#i-Moon"/></svg></button><button type="button" class="round" id="wide" title="全岛视角" aria-label="全岛视角"><svg aria-hidden="true" class="icon Scan"><use href="#i-Scan"/></svg></button></div>
+          <div><button class="round" id="zoom-out" aria-label="缩小" title="缩小">−</button><button class="round" id="zoom-in" aria-label="放大" title="放大">+</button><button class="round" id="light" title="切换昼夜" aria-label="切换昼夜"><svg aria-hidden="true" class="icon Sun"><use href="#i-Sun"/></svg><svg aria-hidden="true" class="icon Moon"><use href="#i-Moon"/></svg></button><button type="button" class="round" id="wide" title="全岛视角" aria-label="全岛视角"><svg aria-hidden="true" class="icon Scan"><use href="#i-Scan"/></svg></button></div>
         </div>
+        <div class="zoom-note" aria-hidden="true">拖动旋转 · <span>滚轮缩放</span></div>
         <div class="tour-card" hidden aria-live="polite"></div>
         <nav aria-label="岛上地点" class="dock">
           <button data-point="pc"><svg aria-hidden="true" class="icon Monitor"><use href="#i-Monitor"/></svg>电脑</button><button data-point="game"><svg aria-hidden="true" class="icon Gamepad2"><use href="#i-Gamepad2"/></svg>掌机</button><button data-point="fan"><svg aria-hidden="true" class="icon Wind"><use href="#i-Wind"/></svg>风机</button><button data-point="mail"><svg aria-hidden="true" class="icon Mail"><use href="#i-Mail"/></svg>信箱</button><button data-point="camp"><svg aria-hidden="true" class="icon TentTree"><use href="#i-TentTree"/></svg>营地</button><button data-point="pet"><svg aria-hidden="true" class="icon Cat"><use href="#i-Cat"/></svg>橘猫</button>
@@ -109,7 +123,7 @@
             <div class="kicker"><b>01</b>旅行规划 · 个人项目</div>
             <h3>RouteAI</h3>
             <p class="hook">行程排到一半，明天接着聊。</p>
-            <p>我给旅行规划加了两次暂停。第一次，问清你的时间和预算。第二次，把查到的地点排好，等你拍板。哪怕中途关掉页面，也能接着改。</p>
+            <p>先问时间和预算，再排路线等你确认。关掉页面，下次还能接着改。</p>
             <div class="proof"><div><strong>17<small>/17</small></strong>离线场景通过</div><div><strong>109<small>/109</small></strong>检查项通过</div></div>
             <a href="portfolio/routeai.html#recording" class="go">看五步回放 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
             <a href="https://github.com/TaulGit/Route-AI" class="aside-link" target="_blank" rel="noopener noreferrer">源码 <svg aria-hidden="true" class="icon GitHub"><use href="#i-GitHub"/></svg></a>
@@ -117,7 +131,7 @@
           <div class="map-area">
             <div class="skyline-note" aria-hidden="true"><b>WUHAN</b> · 30° N</div>
             <div class="miniature">
-              <img alt="微缩武汉，黄鹤楼、户部巷和昙华林沿着橙色虚线相连，水面上驶过一艘轮船" loading="lazy" decoding="async" src="assets/studio/wuhan.webp" width="1440" height="980">
+              <img alt="微缩武汉，黄鹤楼、户部巷和昙华林沿着橙色虚线相连，水面上驶过一艘轮船" loading="lazy" decoding="async" data-src="assets/studio/wuhan.webp" width="1440" height="980">
               <canvas aria-hidden="true"></canvas>
               <div class="pins" aria-label="聚焦景点" role="group" hidden>
                 <button aria-label="聚焦黄鹤楼" aria-pressed="false" type="button">01</button>
@@ -133,7 +147,7 @@
                 <button aria-pressed="false" type="button">昙华林</button>
               </div>
               <p aria-live="polite" id="stop-note">武汉一日 · 预计 5 小时 45 分 · 约 130 元</p>
-              <small>离线示例 · 位置、用时与费用仅作演示</small>
+              <small>离线示例 · 用时与费用为估算</small>
             </div>
           </div>
         </article>
@@ -142,20 +156,20 @@
           <div class="script">
             <div class="kicker"><b>02</b>海康威视 · AI 创新与产品运营</div>
             <h3>出差助手</h3>
-            <p class="hook">说完一句话，出差计划就有了。</p>
-            <p>我把出差填报搬进了聊天窗口。助手从对话里提取日期、地点和任务，再把每天的进展整理成一份出差报告。</p>
+            <p class="hook">说句话，排好出差计划。</p>
+            <p>从对话里提取日期、地点和任务，回程时把每天的进展汇成报告。</p>
             <div class="chapters" role="group" aria-label="切换演示片段">
               <button type="button" data-film="plan" aria-pressed="true"><span>01</span>语音提计划 <small>出发前</small><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
               <button type="button" data-film="note" aria-pressed="false"><span>02</span>随手记进展 <small>出差中</small><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
               <button type="button" data-film="report" aria-pressed="false"><span>03</span>出差报告 <small>回来后</small><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
             </div>
-            <a href="https://github.com/TaulGit/business-trip-assistant-videos" target="_blank" class="aside-link" rel="noopener noreferrer">查看演示与制作脚本 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
+            <a href="https://github.com/TaulGit/business-trip-assistant-videos" target="_blank" class="aside-link" rel="noopener noreferrer">演示与制作脚本 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
           </div>
           <div class="phone-stage">
             <div class="voice-halo" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
             <div class="sound-wave" aria-hidden="true"><i style="--n:0;--size:43%"></i><i style="--n:1;--size:9%"></i><i style="--n:2;--size:9%"></i><i style="--n:3;--size:33%"></i><i style="--n:4;--size:40%"></i><i style="--n:5;--size:12%"></i><i style="--n:6;--size:60%"></i><i style="--n:7;--size:72%"></i><i style="--n:8;--size:41%"></i><i style="--n:9;--size:11%"></i><i style="--n:10;--size:12%"></i><i style="--n:11;--size:30%"></i><i style="--n:12;--size:35%"></i><i style="--n:13;--size:17%"></i><i style="--n:14;--size:63%"></i><i style="--n:15;--size:73%"></i><i style="--n:16;--size:38%"></i><i style="--n:17;--size:15%"></i><i style="--n:18;--size:15%"></i><i style="--n:19;--size:27%"></i><i style="--n:20;--size:31%"></i><i style="--n:21;--size:22%"></i><i style="--n:22;--size:66%"></i><i style="--n:23;--size:72%"></i><i style="--n:24;--size:35%"></i><i style="--n:25;--size:18%"></i><i style="--n:26;--size:18%"></i><i style="--n:27;--size:23%"></i><i style="--n:28;--size:26%"></i><i style="--n:29;--size:27%"></i><i style="--n:30;--size:69%"></i><i style="--n:31;--size:71%"></i><i style="--n:32;--size:32%"></i><i style="--n:33;--size:22%"></i><i style="--n:34;--size:21%"></i><i style="--n:35;--size:20%"></i><i style="--n:36;--size:22%"></i><i style="--n:37;--size:31%"></i><i style="--n:38;--size:70%"></i><i style="--n:39;--size:69%"></i><i style="--n:40;--size:28%"></i><i style="--n:41;--size:27%"></i><i style="--n:42;--size:25%"></i><i style="--n:43;--size:16%"></i><i style="--n:44;--size:18%"></i></div>
             <div class="phone">
-              <video playsinline muted preload="none" poster="assets/studio/plan.webp" width="552" height="1152" aria-label="出差助手功能演示，语音提计划"></video>
+              <video playsinline muted preload="none" data-poster="assets/studio/plan.webp" width="552" height="1152" aria-label="出差助手功能演示，语音提计划"></video>
             </div>
             <div class="transport">
               <button class="playback" type="button" title="播放" aria-label="播放"><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg><svg aria-hidden="true" class="icon Pause"><use href="#i-Pause"/></svg></button>
@@ -171,7 +185,7 @@
             <div class="kicker"><b>03</b>一往科技 · 全栈开发</div>
             <h3>Doopoo</h3>
             <p class="hook">从一段剧本，到一条时间轴。</p>
-            <p>我参与搭建 AI 漫剧创作平台，把角色、资产、分镜和剪辑放在同一个工作流里。生成服务偶尔会超时，我设计了重试和切换模型的处理流程。</p>
+            <p>在同一张画布上管理角色、分镜和剪辑。生成超时后，系统自动重试或切换模型。</p>
             <div class="proof"><div><strong>500<small>+</small></strong>上线后日均调用</div><div><strong>85<small>%</small></strong>单次生成成功率</div></div>
             <a href="https://doopoo.ai/" class="go" target="_blank" rel="noopener noreferrer">访问产品 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
           </div>
@@ -198,17 +212,17 @@
             </div>
             <div class="modes" role="group" aria-label="切换作品展示模式">
               <button type="button" aria-pressed="true">创作界面</button>
-              <button type="button" aria-pressed="false">演示故障切换 <svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
+              <button type="button" aria-pressed="false">模拟故障切换 <svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
             </div>
           </div>
         </article>
 
-        <article class="arcade enter" id="games" data-player>
+        <article class="arcade enter" id="games" data-player data-active="boundary">
           <div class="kicker"><b>04</b>Vibe Coding · 个人创作</div>
           <div class="arcade-title"><h3>游戏放映厅</h3><a class="aside-link" href="https://game.virtualoverapp.com/user/46900" target="_blank" rel="noopener noreferrer">去星匣试玩 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></div>
           <div class="cabinet">
             <div class="tv">
-              <video playsinline muted preload="none" width="1152" height="648" poster="assets/studio/lane.webp" aria-label="花灯里，街区俯瞰与第一人称实机录像"></video>
+              <video playsinline muted preload="none" width="1152" height="648" data-poster="assets/studio/boundary.webp" aria-label="界线，黑白跳跃实机录像"></video>
               <div class="transport">
                 <button class="playback" type="button" title="播放" aria-label="播放"><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg><svg aria-hidden="true" class="icon Pause"><use href="#i-Pause"/></svg></button>
                 <span>实机录制</span>
@@ -217,29 +231,30 @@
               </div>
             </div>
             <div class="games-list" role="group" aria-label="选择游戏录像">
-              <button type="button" data-film="lane" aria-pressed="true"><img alt="" loading="lazy" src="assets/studio/lane.webp"><span>花灯里<small>3D 街区经营</small></span><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
-              <button type="button" data-film="bead" aria-pressed="false"><img alt="" loading="lazy" src="assets/studio/bead.webp"><span>拼豆魔法屋<small>拼图与手作</small></span><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
-              <button type="button" data-film="bus" aria-pressed="false"><img alt="" loading="lazy" src="assets/studio/bus.webp"><span>末班车<small>雨夜叙事</small></span><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
-              <button type="button" data-film="archive" aria-pressed="false"><img alt="" loading="lazy" src="assets/studio/archive.webp"><span>编号 007<small>第一人称探索</small></span><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
+              <button type="button" data-film="boundary" aria-pressed="true"><img alt="" loading="lazy" src="assets/studio/boundary-cover.webp"><span>界线<small>黑白平台跳跃</small></span><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
+              <button type="button" data-film="lane" aria-pressed="false"><img alt="" loading="lazy" src="assets/studio/lane-thumb.webp"><span>花灯里<small>3D 街区经营</small></span><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
+              <button type="button" data-film="bead" aria-pressed="false"><img alt="" loading="lazy" src="assets/studio/bead-thumb.webp"><span>拼豆魔法屋<small>拼图与手作</small></span><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
+              <button type="button" data-film="archive" aria-pressed="false"><img alt="" loading="lazy" src="assets/studio/archive-thumb.webp"><span>编号 007<small>第一人称探索</small></span><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
             </div>
           </div>
           <div class="cinema-notes" aria-live="polite">
-            <p>从一间拉面店开始，给小店定价，再走进街道看看客人们。俯视经营和第一人称逛街，共用同一个 3D 场景。</p>
-            <a class="aside-link" href="https://github.com/TaulGit/huadeng-lane" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="icon GitHub"><use href="#i-GitHub"/></svg> 游戏源码</a>
+            <p>跃过界线，黑白反转。看准下一块能落脚的平台。</p>
+            <a class="aside-link" href="https://github.com/TaulGit/boundary-game" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="icon GitHub"><use href="#i-GitHub"/></svg> 游戏源码</a>
           </div>
         </article>
       </section>
 
       <section id="about" class="volume profile-chapter" aria-labelledby="about-h">
         <div class="portrait enter">
-          <div class="photo"><img src="assets/studio/taul.webp" alt="廖望的肖像" loading="lazy" decoding="async" width="880" height="880"></div>
+          <div class="photo"><img src="assets/studio/taul-avatar.webp" alt="Taul 的游戏头像" loading="lazy" decoding="async" width="378" height="378"></div>
+          <button type="button" class="id-photo" aria-label="放大廖望的证件照" aria-haspopup="dialog"><img src="assets/studio/id-photo.webp" alt="廖望" width="328" height="328" loading="lazy"><svg aria-hidden="true" class="icon Maximize"><use href="#i-Maximize"/></svg></button>
           <div class="signature"><span>Taul</span><button id="like" class="pill ghost" aria-pressed="false"><svg aria-hidden="true" class="icon Heart"><use href="#i-Heart"/></svg><span>喜欢</span></button></div>
         </div>
         <div class="bio-text enter">
           <p class="eyebrow">About me</p>
           <h2 id="about-h">你好，我是廖望<span class="period">。</span></h2>
-          <p>我在杭州电子科技大学读硕士，跟着宋艳辉教授研究自然语言处理和大模型后训练。平时喜欢在两件事之间来回切换，一件是去现场弄清楚大家卡在哪儿，另一件是回到电脑前，把解决办法做出来。</p>
-          <p>工作之外我画画、剪视频，玩过 3,000 多个小时的游戏。现在也用 AI 辅助写代码，自己调镜头、节奏和手感。这座浮岛就是我的一件作品。</p>
+          <p>我在杭州电子科技大学读硕士，跟随宋艳辉教授研究自然语言处理和大模型后训练。</p>
+          <p>爱画画、剪视频，也玩了 3,000 多小时游戏。现在我用 AI 写游戏，自己调镜头和手感。这座浮岛也是我的作品。</p>
           <div class="handles"><div class="social-links">
                 <a class="social-link" href="https://blog.csdn.net/m0_67262022?spm=1000.2115.3001.5343" target="_blank" rel="noopener noreferrer">CSDN<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
                 <a class="social-link" href="https://space.bilibili.com/446316673?spm_id_from=333.1007.0.0" target="_blank" rel="noopener noreferrer">B站<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
@@ -265,50 +280,102 @@
             <p>信息管理与信息系统 · 工学学士</p><p>经济与管理学院 · 211、双一流</p>
           </div>
         </div>
-        <div class="career" id="experience">
-          <div class="position enter">
-            <div class="when">2026 夏 — 11 月</div>
-            <div><h3>海康威视</h3><small>AI 创新与产品运营 · 杭州</small>
-            <p>我在产品效能开发部做了两个日常会用到的工具。出差助手负责行程和记录，周报 Skill 则把 AI 会话和工作消息按天归集，统计人天，自动填报。我也参与软件产品推广，开发运营分析工具，跟进各区域售前团队的反馈。</p>
-            <a href="#assistant" class="text-link">看出差助手演示 <svg aria-hidden="true" class="icon ArrowUp"><use href="#i-ArrowUp"/></svg></a></div>
-          </div>
-          <div class="position enter">
-            <div class="when">2026.03 — 06</div>
-            <div><h3>杭州一往科技</h3><small>AI 应用全栈开发 · 杭州</small>
-            <p>在 Doopoo，创作者可以用自然语言推进漫剧制作，也可以随时回到画布调整分镜。我参与主流程、资产管理、积分与团队功能开发，负责设计多模型请求的分发、重试和故障切换。</p>
-            <a href="#doopoo" class="text-link">看看模型如何切换 <svg aria-hidden="true" class="icon ArrowUp"><use href="#i-ArrowUp"/></svg></a></div>
-          </div>
-          <div class="position enter">
-            <div class="when">2025.06 — 09</div>
-            <div><h3>百度</h3><small>产品经理实习生 · 北京</small>
-            <p>在 MEG 商业产品部做信息流激励广告。我从用户看到任务、下载、试用到领取奖励，逐步梳理每个环节，设计任务入口、兜底卡片和展示频次，跟进实验与上线。</p></div>
-          </div>
-          <div class="position enter">
-            <div class="when">2025.02 — 06</div>
-            <div><h3>上海名匠网络科技</h3><small>数智化中心 · 项目经理实习生</small>
-            <p>维护自研 OA，把各部门的结算需求梳理成分类和流程，和产品、开发团队一起跟进反馈与交付。</p></div>
-          </div>
-          <div class="position enter">
-            <div class="when">2023.05 — 09</div>
-            <div><h3>福州市文化和旅游局 · 侯官村委会</h3><small>文旅产品实习生 · 福州</small>
-            <p>我跟着团队走访村镇，做问卷、写报告，参与设计「大学城—侯官村」公交专线。那时候是在纸上画一条去村里的路线，几年后，我把对出行的兴趣做进了 RouteAI。</p></div>
-          </div>
+        <div class="chapters-grid" id="experience">
+          <article class="job enter">
+            <img loading="lazy" decoding="async" src="assets/studio/hikvision.webp" alt="海康威视杭州总部">
+            <div class="stamp">2026 夏 — 11 月<span>杭州</span></div>
+            <div class="job-info">
+              <h3><a href="#assistant" aria-label="海康威视，查看出差助手">海康威视<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h3>
+              <small>AI 创新与产品运营</small>
+              <p>开发出差助手和周报工具，用对话完成填报。</p>
+            </div>
+          </article>
+          <article class="job enter">
+            <img loading="lazy" decoding="async" src="assets/studio/doopoo.webp" alt="Doopoo 漫剧创作界面">
+            <div class="stamp">2026.03 — 06<span>杭州</span></div>
+            <div class="job-info">
+              <h3><a href="#doopoo" aria-label="一往科技，查看Doopoo">一往科技<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h3>
+              <small>AI 应用全栈开发</small>
+              <p>参与 Doopoo 创作平台开发，负责多模型调度与容错。</p>
+            </div>
+          </article>
+          <article class="job enter">
+            <img loading="lazy" decoding="async" src="assets/studio/mingjiang.webp" alt="名匠网络前台">
+            <div class="stamp">2025.02 — 06<span>上海</span></div>
+            <div class="job-info">
+              <h3>名匠网络</h3>
+              <small>数智化中心 · 项目经理实习生</small>
+              <p>维护自研 OA，梳理部门结算流程，跟进交付。</p>
+            </div>
+          </article>
+          <article class="job enter">
+            <img loading="lazy" decoding="async" src="assets/studio/houguan.webp" alt="侯官村闽江岸边">
+            <div class="stamp">2023.05 — 09<span>福州</span></div>
+            <div class="job-info">
+              <h3>侯官村</h3>
+              <small>福州市文旅局 · 侯官村委会 · 文旅产品实习生</small>
+              <p>走访村镇，参与设计大学城至侯官村的公交专线。</p>
+            </div>
+          </article>
         </div>
-        <figure class="fieldwork enter"><div class="contact-sheet"><button type="button" aria-label="放大侯官城隍庙照片"><img src="assets/studio/houguan-0.webp" alt="侯官城隍庙" loading="lazy"><span>01 &nbsp; 侯官城隍庙</span></button><button type="button" aria-label="放大镇国宝塔照片"><img src="assets/studio/houguan-1.webp" alt="镇国宝塔" loading="lazy"><span>02 &nbsp; 镇国宝塔</span></button><button type="button" aria-label="放大闽江岸边照片"><img src="assets/studio/houguan-2.webp" alt="闽江岸边" loading="lazy"><span>03 &nbsp; 闽江岸边</span></button><button type="button" aria-label="放大夜泊侯官照片"><img src="assets/studio/houguan-3.webp" alt="夜泊侯官" loading="lazy"><span>04 &nbsp; 夜泊侯官</span></button></div><figcaption>2023 · 福州，侯官村 <span>图片选自团队「两街九巷」调研报告</span></figcaption></figure>
-        <div id="skills" class="notebook enter">
-          <div class="sub-title"><h3>技能与荣誉</h3><a class="text-link" href="bytedance.html">安全产品设计笔记 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></div>
-          <details open><summary>从模型训练到产品交付</summary><div class="note">
-            <p>训练与检索用 PyTorch、LLaMA-Factory、LoRA 和 FAISS。做 Agent 时用 LangGraph 编排、FastAPI 提供接口，写离线用例检查工具调用和恢复逻辑。</p>
-            <p>前端常用 TypeScript、React 和 Tailwind CSS。数据存储用过 Neo4j、PostgreSQL、SQLite 和 Supabase。这个站的两个微缩场景由 Three.js 渲染。</p>
-          </div></details>
-          <details><summary>竞赛、奖学金与资格</summary><div class="note">
-            <p>「正大杯」全国大学生市场调查与分析大赛全国三等奖、美国大学生数学建模竞赛 H 奖、第九届福建省「互联网+」铜奖。</p>
-            <p>六次获得奖学金。中级软件设计师，英语六级，雅思 6.5。</p>
-          </div></details>
-          <details><summary>志愿服务与创作</summary><div class="note">
-            <p>参加过 2025 年世界互联网大会乌镇峰会志愿服务，累计志愿时长超过 600 小时。曾任学生干部，获评优秀学生干部、优秀共青团员和三星级志愿者。</p>
-            <p>美术业余九级。喜欢用 Premiere Pro、Final Cut Pro 和 Photoshop 做视频与视觉设计。</p>
-          </div></details>
+        <div id="skills">
+          <div class="sub-title enter"><h3>技能与荣誉</h3><a class="text-link" href="bytedance.html">安全产品设计笔记 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></div>
+          <div class="collection">
+            <article class="tools-panel enter" data-switch>
+              <div class="keybed" role="group" aria-label="切换技能">
+                <button type="button" aria-controls="tool-ai" aria-pressed="true"><img src="assets/studio/ai-key.webp" width="216" height="200" alt="" loading="lazy">模型</button>
+                <button type="button" aria-controls="tool-code" aria-pressed="false"><img src="assets/studio/code-key.webp" width="216" height="200" alt="" loading="lazy">开发</button>
+                <button type="button" aria-controls="tool-data" aria-pressed="false"><img src="assets/studio/data-key.webp" width="216" height="200" alt="" loading="lazy">数据</button>
+                <button type="button" aria-controls="tool-art" aria-pressed="false"><img src="assets/studio/art-key.webp" width="216" height="200" alt="" loading="lazy">创作</button>
+              </div>
+              <div aria-live="polite" class="tool-text">
+                <div id="tool-ai">
+                  <h4>模型训练<a href="#publications" class="text-link">看研究 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
+                  <p>给语言模型做微调，让它识别旅游文本中的地名。</p>
+                  <ul><li>PyTorch</li><li>LoRA</li><li>LLaMA-Factory</li><li>FAISS</li></ul>
+                </div>
+                <div id="tool-code" hidden>
+                  <h4>应用开发<a href="#routeai" class="text-link">看 RouteAI <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
+                  <p>把对话、工具调用和中断恢复接进同一条旅行规划流程。</p>
+                  <ul><li>LangGraph</li><li>FastAPI</li><li>TypeScript</li><li>React</li></ul>
+                </div>
+                <div id="tool-data" hidden>
+                  <h4>数据与检索<a href="#publications" class="text-link">看图谱 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
+                  <p>从文本抽取实体和关系，搭建可以查询的景区知识图谱。</p>
+                  <ul><li>Neo4j</li><li>PostgreSQL</li><li>SQLite</li><li>Supabase</li></ul>
+                </div>
+                <div id="tool-art" hidden>
+                  <h4>视觉创作<a href="assets/studio/taul.mp4" class="text-link" data-reel>看短片 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
+                  <p>给浮岛建模，为作品短片设计分镜、剪辑和动效。</p>
+                  <ul><li>Three.js</li><li>Premiere Pro</li><li>Final Cut Pro</li><li>Photoshop</li></ul>
+                </div>
+              </div>
+            </article>
+            <article class="honors enter" data-switch>
+              <div aria-live="polite" class="trophies">
+                <div id="prize-cup">
+                  <img src="assets/studio/cup.webp" alt="" loading="lazy" width="460" height="352">
+                  <h4>正大杯 · 全国三等奖</h4>
+                  <p>美国大学生数学建模竞赛 H 奖<br>福建省「互联网+」铜奖</p>
+                </div>
+                <div id="prize-cap" hidden>
+                  <img src="assets/studio/cap.webp" alt="" loading="lazy" width="460" height="352">
+                  <h4>6 次奖学金</h4>
+                  <p>中级软件设计师 · 美术业余九级<br>英语六级 · 雅思 6.5</p>
+                </div>
+                <div id="prize-heart" hidden>
+                  <img src="assets/studio/heart.webp" alt="" loading="lazy" width="460" height="352">
+                  <h4>600+ 小时</h4>
+                  <p>世界互联网大会乌镇峰会志愿者<br>三星级志愿者 · 优秀共青团员</p>
+                </div>
+              </div>
+              <div class="prize-tabs" role="group" aria-label="切换荣誉">
+                <button type="button" aria-controls="prize-cup" aria-pressed="true">竞赛</button>
+                <button type="button" aria-controls="prize-cap" aria-pressed="false">学业</button>
+                <button type="button" aria-controls="prize-heart" aria-pressed="false">志愿</button>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -321,7 +388,7 @@
           <figcaption>
             <div class="kicker"><svg aria-hidden="true" class="icon GraduationCap"><use href="#i-GraduationCap"/></svg> 本科项目 · 数据节选</div>
             <h3>把景点连成一张图</h3>
-            <p>「西湖位于浙江」里，有两个实体和一条关系。把地点、评级和资源分类也连进来，就能从不同角度查同一个景区。</p>
+            <p>选一处景区，查看所在地、评级和资源分类。</p>
             <div class="places" role="group" aria-label="切换知识图谱中的景区">
               <button type="button" aria-pressed="true">西湖</button>
               <button type="button" aria-pressed="false">三坊七巷</button>
@@ -354,13 +421,13 @@
             <div class="when">2026 <span>已发表</span></div>
             <div><h3><a target="_blank" rel="noopener noreferrer" href="https://kns.cnki.net/kcms2/article/abstract?v=CxbwQlQ7YZTWteV54WI1lnqUwnV2C9CXJaDE8-pkHTTYxU1fNWlSapAPn_VljLTBR4Yu9fjDNdXYb6kXuuC-d8_Y5xtmKZ9p1N84q15Ag272GpYDtNNz4V04W2mhYU5RUfBmWuqFszvXFhWkYUcX7vclfT01vHZp&amp;uniplatform=NZKPT">基于 RoBERTa-BiLSTM-CRF 实体识别模型的知识图谱构建研究 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h3>
             <small>宋艳辉、廖望 · 《图书馆学研究》2026 年第 9 期</small>
-            <p>从分散的旅游文本中识别实体、抽取关系，再在 Neo4j 中组织景点和资源之间的联系。</p></div>
+            <p>从旅游文本抽取实体和关系，在 Neo4j 中构建知识图谱。</p></div>
           </article>
           <article class="position enter">
             <div class="when">2026 <span>在投</span></div>
             <div><h3>SynRA-NER · 句法感知与检索增强的实体识别</h3>
             <small>Information Processing &amp; Management</small>
-            <p>遇到不熟悉的地名，模型能从相似例句里学到什么？我用 HanLP 加入句法线索，借助 FAISS 检索示例，在 Qwen3-8B 上做 LoRA 微调，并用自建数据和 MSRA、Weibo 数据集做实验。</p></div>
+            <p>结合 HanLP 句法线索和 FAISS 检索示例，对 Qwen3-8B 做 LoRA 微调。</p></div>
           </article>
           <article class="position enter">
             <div class="when">2025 <span>会议录用</span></div>
@@ -371,18 +438,18 @@
             <div class="when">2024 <span>已发表</span></div>
             <div><h3><a href="https://doi.org/10.1145/3696500.3696562" target="_blank" rel="noopener noreferrer">Hierarchical Multi-label Classification Model Research for Scenic Area Tourism Resources <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h3>
             <small>ICBDDM 2024 · Mi-LCT</small>
-            <p>一处景点可以既是历史遗迹，也是一处人文景观。我们用 FastText、Bi-LSTM、Transformer 和图卷积网络做层级多标签分类，保留这些同时成立的类别。</p>
+            <p>融合文本特征与图卷积网络，为同一景区标注多个层级的资源类别。</p>
             <a class="text-link" href="https://kns.cnki.net/kcms2/article/abstract?v=HTCMX8yYpPF-eGhBLXI3NRseemdi_pXIvvgHBHTKUpEI-ygYtcBl2NZEsRlpdljuDh5mSmjrmD3p34yyBX_8EJl_NLE-iL0xjUZ6u9EyxYpYGXwafQvobK2oHTwItzoWoABMuZtBkPLMuyFFjFTFpwCS6GVA2g5q9TPMEUhrHXmOainzcFvlrw==&amp;uniplatform=NZKPT&amp;language=CHS" target="_blank" rel="noopener noreferrer">相关发明专利 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></div>
           </article>
         </div>
         <div class="notebook enter" id="projects">
           <h3>其他研究项目</h3>
           <details><summary>2025 · 中国图书馆网络影响力指数评价</summary><div class="note">
-            <p>参与构建图书馆影响力数据库，开发评价与服务系统，作为编者参与《数智时代中国图书馆影响力评价报告（2025）》。</p>
+            <p>参与数据库建设、评价系统开发和 2025 年度影响力报告编写。</p>
             <a class="text-link" href="https://rccse.whu.edu.cn/info/1061/2471.htm" target="_blank" rel="noopener noreferrer">阅读报告介绍 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
           </div></details>
           <details><summary>2023 · 预制菜生产与前景潜力研究</summary><div class="note">
-            <p>用 LDA、列联分析、Logistic 回归和灰色关联分析研究消费需求，并开发个性化饮食健康监控系统，取得软件著作权。</p>
+            <p>分析消费需求，开发个性化饮食健康监控系统并取得软件著作权。</p>
           </div></details>
         </div>
       </section>
@@ -408,13 +475,13 @@
       </footer>
     </div>
     <dialog class="projection" id="projection" aria-labelledby="film-title">
-      <div><div class="film-heading"><strong id="film-title">作品短片</strong><button type="button" class="round" aria-label="关闭放映">@X</button></div>
+      <div><div class="film-heading"><strong id="film-title">作品短片</strong><button type="button" class="round" aria-label="关闭放映"><svg aria-hidden="true" class="icon X"><use href="#i-X"/></svg></button></div>
       <video playsinline preload="none" controls></video>
       <p></p>
       </div>
     </dialog>
   </main>
-  <dialog class="lightbox" id="lightbox" aria-label="调研照片"><div><button class="round" type="button" aria-label="关闭照片"><svg aria-hidden="true" class="icon X"><use href="#i-X"/></svg></button><img alt=""><p></p></div></dialog>
+  <dialog class="lightbox" id="lightbox" aria-label="廖望的证件照"><div><button class="round" type="button" aria-label="关闭照片"><svg aria-hidden="true" class="icon X"><use href="#i-X"/></svg></button><img alt=""><p></p></div></dialog>
   <dialog id="letter" aria-labelledby="contact-title">
     <div>
       <button type="button" class="round" id="close" title="关闭" aria-label="关闭"><svg aria-hidden="true" class="icon X"><use href="#i-X"/></svg></button>

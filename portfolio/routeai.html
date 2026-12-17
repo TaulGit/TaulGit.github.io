@@ -26,7 +26,7 @@
     <nav class="breadcrumb" aria-label="面包屑导航"><a href="../portfolio.html">精选作品</a><span aria-hidden="true">/</span><span>01 · RouteAI</span></nav>
     <section class="case-hero" aria-labelledby="case-title">
       <div><p class="eyebrow">A travel planning agent</p><h1 id="case-title">Route<span>AI</span></h1><p class="subheading">旅行排到一半，<br />下次打开还能接着改。</p></div>
-      <div><p class="lead">我让多个 Agent 分头找景点，再用程序核对时间、费用和候选地点。遇到缺失信息就先停下来追问，等用户确认后再继续。</p><div class="action-row"><a class="button" href="#recording">回放离线示例 <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/TaulGit/Route-AI" target="_blank" rel="noopener noreferrer">查看源码 <span aria-hidden="true">↗</span></a></div></div>
+      <div><p class="lead">多个 Agent 分工找地点，程序核对时间和费用。缺信息就追问，等用户确认后再继续。</p><div class="action-row"><a class="button" href="#recording">回放离线示例 <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/TaulGit/Route-AI" target="_blank" rel="noopener noreferrer">查看源码 <span aria-hidden="true">↗</span></a></div></div>
     </section>
     <dl class="case-meta"><div><dt>Project</dt><dd>同城一日游规划</dd></div><div><dt>Practice</dt><dd>Agent 编排 · 全栈实现</dd></div><div><dt>Timeline</dt><dd>2026.03–06 / 10 月重构</dd></div><div><dt>Stack</dt><dd>LangGraph · FastAPI · Vue 3</dd></div></dl>
     <figure class="case-cover city-card"><img src="../assets/studio/wuhan.webp" alt="武汉三站行程，黄鹤楼、户部巷、昙华林的 3D 微缩模型" width="1440" height="980" fetchpriority="high"><canvas aria-hidden="true"></canvas><a href="../index.html#routeai">探索三个地点 ↗</a></figure>
@@ -34,22 +34,22 @@
 
     <section class="case-section" id="problem" aria-labelledby="problem-title">
       <div class="section-label"><span class="section-index">01</span><h2>从什么问题出发</h2><p class="eyebrow">The question</p></div>
-      <div class="section-content"><h2 id="problem-title">生成一份行程之后，<br />规划才真正开始。</h2><p class="lead">旅行需求经常不完整，工具也会返回空结果。用户可能临时改预算，或关掉页面后再回来。系统需要知道目前掌握了什么、哪些约束尚未满足，以及接下来该由谁决定。</p>
+      <div class="section-content"><h2 id="problem-title">生成一份行程之后，<br />规划才真正开始。</h2><p class="lead">查不到地点、临时改预算、中途离开，都要记住已知条件、未解问题和下一步。</p>
         <div class="problem-points"><div class="problem-point"><h3>推荐，有没有依据？</h3><p>让地点来自检索证据，禁止模型用没有检索到的 POI 补齐行程。</p></div><div class="problem-point"><h3>条件，能不能满足？</h3><p>把地点、时长和估算费用交给代码校验，让失败产生可执行的修复反馈。</p></div><div class="problem-point"><h3>中断，能不能继续？</h3><p>把需求澄清与人工审核变成真正的持久暂停，而不是一个等待状态标签。</p></div></div>
       </div>
     </section>
 
     <section class="case-section" id="approach" aria-labelledby="approach-title">
       <div class="section-label"><span class="section-index">02</span><h2>让自主性有边界</h2><p class="eyebrow">The approach</p></div>
-      <div class="section-content"><h2 id="approach-title">模型负责选择，<br />工作流负责把事情接住。</h2><p class="lead">外层状态图确定阶段和终态；研究 Agent 在各自上下文里根据工具结果决定检索词、是否重试和何时停止。两者配合，让系统既能决策，也能被检查。</p>
+      <div class="section-content"><h2 id="approach-title">模型负责选择，<br />工作流负责把事情接住。</h2><p class="lead">状态图控制阶段和终点。研究 Agent 各自选择检索词、重试时机和停止条件。</p>
         <div class="architecture-flow" aria-label="工作流：需求澄清、并行取证、结构化提案、约束校验、用户审核"><div class="flow-step"><span class="flow-no">01</span><h3>需求澄清</h3><p>缺少必要信息<br /><code>interrupt</code></p></div><div class="flow-step"><span class="flow-no">02</span><h3>并行取证</h3><p>独立工具循环<br /><code>Send + reducer</code></p></div><div class="flow-step"><span class="flow-no">03</span><h3>行程提案</h3><p>只引用已有地点<br /><code>Pydantic</code></p></div><div class="flow-step"><span class="flow-no">04</span><h3>约束校验</h3><p>失败最多修复两次<br /><code>validate → repair</code></p></div><div class="flow-step"><span class="flow-no">05</span><h3>用户审核</h3><p>确认、修改或结束<br /><code>Command resume</code></p></div></div>
-        <div class="decision-list"><div class="decision-row"><h3>独立研究，有界工具决策</h3><p>主管把需求拆为最多 3 个任务，通过 <code>Send</code> 动态分发。每个研究 Agent 最多 3 次模型尝试和 3 次工具尝试，允许在空结果或异常后改词检索，结果按来源归并。</p></div><div class="decision-row"><h3>结构正确，再检查事实</h3><p>结构化输出只约束数据形状。校验器继续检查 POI 引用、重复地点、连续路段、时长与估算预算；不满足时反馈具体问题，达到修复上限则如实结束。</p></div><div class="decision-row"><h3>把暂停保存下来</h3><p>SQLite Checkpointer 留存图状态，<code>interrupt / Command</code> 连接补充需求与审核。页面刷新读取服务端快照；进程重启从检查点继续。对外部只读请求，承认故障后可能重放。</p></div></div>
+        <div class="decision-list"><div class="decision-row"><h3>独立研究，有界工具决策</h3><p>主管把需求拆为最多 3 个任务，通过 <code>Send</code> 动态分发。每个研究 Agent 最多 3 次模型尝试和 3 次工具尝试，允许在空结果或异常后改词检索，结果按来源归并。</p></div><div class="decision-row"><h3>结构正确，再检查事实</h3><p>校验器检查地点引用、重复站点、路线连续性、用时与预算。有问题就退回修正，超过上限则停止。</p></div><div class="decision-row"><h3>把暂停保存下来</h3><p>SQLite Checkpointer 留存图状态，<code>interrupt / Command</code> 连接补充需求与审核。页面刷新读取服务端快照；进程重启从检查点继续。对外部只读请求，承认故障后可能重放。</p></div></div>
       </div>
     </section>
 
     <section class="case-section" id="recording" aria-labelledby="recording-title">
       <div class="section-label"><span class="section-index">03</span><h2>看看它如何工作</h2><p class="eyebrow">Recorded example</p></div>
-      <div class="section-content"><h2 id="recording-title">一份武汉行程，<br />从需求到确认的执行记录。</h2><p class="lead">以下回放读取真实后端在固定示例数据上的一次离线执行记录。可以逐阶段查看输入、证据、提案和事件；这里不运行模型、不查询实时地图，也不会创建新的行程。</p>
+      <div class="section-content"><h2 id="recording-title">一份武汉行程，<br />从需求到确认的执行记录。</h2><p class="lead">按阶段查看后端离线记录中的输入、证据与提案。演示使用固定样例，不会查询实时地图或新建行程。</p>
         <div class="replay-shell" id="replay" aria-busy="true">
           <div class="replay-header"><div class="replay-label"><span class="recording-dot" aria-hidden="true"></span>离线执行记录 · 手动回放</div><small>固定武汉示例<br />非实时模型 / 地图调用</small></div>
           <div class="replay-steps" role="group" aria-label="选择回放阶段"><button class="replay-step" type="button" data-stage="0" aria-pressed="true" disabled><span>01</span>需求</button><button class="replay-step" type="button" data-stage="1" aria-pressed="false" disabled><span>02</span>取证</button><button class="replay-step" type="button" data-stage="2" aria-pressed="false" disabled><span>03</span>提案</button><button class="replay-step" type="button" data-stage="3" aria-pressed="false" disabled><span>04</span>校验</button><button class="replay-step" type="button" data-stage="4" aria-pressed="false" disabled><span>05</span>确认</button></div>
@@ -63,15 +63,15 @@
 
     <section class="case-section" id="evidence" aria-labelledby="evidence-title">
       <div class="section-label"><span class="section-index">04</span><h2>让结论有证据</h2><p class="eyebrow">What was verified</p></div>
-      <div class="section-content"><h2 id="evidence-title">除了演示，<br />还要能重复检查。</h2><p class="lead">验证覆盖真实 LangGraph 调度、工具协议、确定性约束和持久运行器。测试中的模型与地图使用 fake / fixture，验证编排与异常处理，不把它包装成线上推荐效果。</p>
+      <div class="section-content"><h2 id="evidence-title">除了演示，<br />还要能重复检查。</h2><p class="lead">测试使用固定的模型和地图响应，覆盖 LangGraph 调度、工具协议、约束校验与持久化。</p>
         <div class="evidence-strip" aria-label="2026年10月26日本地离线验证结果"><div class="evidence-number"><strong>56</strong><span>自动化测试通过</span></div><div class="evidence-number"><strong>17 / 17</strong><span>离线场景通过</span></div><div class="evidence-number"><strong>109 / 109</strong><span>场景检查通过</span></div></div>
         <ul class="evidence-notes"><li>用并行屏障验证多个研究 worker 同时到达，检查动态分发与结果归并。</li><li>用两次独立 Python 进程读取同一 SQLite 检查点，接续审核原提案。</li><li>覆盖空结果、工具超时、未知 POI、超预算、超时长、修复上限与旧审核提交。</li><li>本地浏览器完成生成、刷新恢复和确认；关闭 SSE 消费者后，后台任务继续。</li></ul>
         <a class="text-link" href="https://github.com/TaulGit/Route-AI/blob/main/docs/verification.md" target="_blank" rel="noopener noreferrer">查看验收记录 <span aria-hidden="true">↗</span></a>
-        <div class="limits"><strong>成立的范围，也需要写清楚。</strong><p>当前是单进程 SQLite 方案。实时模型、高德与 Supabase 的网络集成尚未验收；门票、用餐和交通含估算，未验证开放时间、预约与起终点接驳。离线通过不代表线上成功率，也不保证实际出行费用。</p></div>
+        <div class="limits"><strong>成立的范围，也需要写清楚。</strong><p>目前使用单进程 SQLite。实时模型、高德和 Supabase 尚未联调。费用为估算，开放时间、预约与接驳需另行核实。</p></div>
       </div>
     </section>
 
-    <section class="case-section" aria-labelledby="next-title"><div class="section-label"><span class="section-index">05</span><h2>继续深入</h2><p class="eyebrow">Explore the project</p></div><div class="section-content closing"><h2 id="next-title">从可观看的案例，<br />到可复现的实现。</h2><p class="lead">代码、架构取舍、离线评测和启动方式都保存在项目仓库。下一步是配置真实服务并建立有预算的集成评测，再用结果决定哪些能力值得继续增加。</p><div class="action-row"><a class="button" href="https://github.com/TaulGit/Route-AI" target="_blank" rel="noopener noreferrer">打开项目仓库 <span aria-hidden="true">↗</span></a><a class="button secondary" href="https://github.com/TaulGit/Route-AI/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">阅读架构说明 <span aria-hidden="true">↗</span></a></div></div></section>
+    <section class="case-section" aria-labelledby="next-title"><div class="section-label"><span class="section-index">05</span><h2>继续深入</h2><p class="eyebrow">Explore the project</p></div><div class="section-content closing"><h2 id="next-title">从可观看的案例，<br />到可复现的实现。</h2><p class="lead">仓库包含源码、设计说明、离线评测和启动方法。下一步是接入真实服务，控制预算并评估效果。</p><div class="action-row"><a class="button" href="https://github.com/TaulGit/Route-AI" target="_blank" rel="noopener noreferrer">打开项目仓库 <span aria-hidden="true">↗</span></a><a class="button secondary" href="https://github.com/TaulGit/Route-AI/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">阅读架构说明 <span aria-hidden="true">↗</span></a></div></div></section>
   </main>
   <footer class="site-footer container"><span>RouteAI · 2026 年 10 月重构记录</span><a href="../portfolio.html">← 返回精选作品</a></footer>
 </body>

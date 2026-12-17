@@ -33,15 +33,38 @@ for(const id of ['lightbox','projection']){
   one('button',modal).onclick=()=>modal.close();
   modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 }
-for(const button of many('.contact-sheet button')){
-  button.addEventListener('click',()=>{
-    const photo=one('img',button),modal=one('#lightbox');
-    modal.classList.remove('desk-fullscreen');modal.setAttribute('aria-label','调研照片');
-    const img=one('img',modal);img.onclick=null;img.classList.remove('zoom');
-    img.src=photo.src;img.alt=photo.alt;
-    one('p',modal).textContent=photo.alt+' · 侯官村调研报告，2023';
-    modal.showModal();
+one('.id-photo').onclick=()=>{
+  const modal=one('#lightbox'),img=one('img',modal);
+  modal.classList.remove('desk-fullscreen');modal.setAttribute('aria-label','廖望的证件照');
+  img.classList.remove('zoom');img.onclick=null;
+  img.src='assets/studio/taul.webp';img.alt='廖望';
+  one('p',modal).textContent='廖望 · Taul';
+  modal.showModal();
+};
+for(const group of many('[data-switch]')){
+  const buttons=many('button[aria-controls]',group);
+  const panels=buttons.map(btn=>document.getElementById(btn.getAttribute('aria-controls')));
+  function switchTo(i){
+    toggle(buttons,i);
+    panels.forEach((panel,index)=>{panel.hidden=index!==i});
+  }
+  buttons.forEach((button,i)=>{
+    button.addEventListener('click',()=>switchTo(i));
+    button.addEventListener('keydown',event=>{
+      if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+      event.preventDefault();
+      const next=(i+(event.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length;
+      buttons[next].focus();switchTo(next);
+    });
   });
+}
+for(const media of many('[data-src],[data-poster]')){
+  watch(media,(near,observer)=>{
+    if(!near)return;
+    observer?.disconnect();
+    if(media.dataset.src)media.src=media.dataset.src;
+    else if(!media.poster&&!media.src)media.poster=media.dataset.poster;
+  },{rootMargin:'380px 0px'});
 }
 
 // Movement of camera, boat and walker stops as soon as this section leaves view.
@@ -76,7 +99,23 @@ function wuhan(){
     }
     refreshMap();
   },{rootMargin:'110px 0px'});
+  // Keep vertical swipes native, allow light orbiting on the miniature.
+  let drag=null;
+  canvas.addEventListener('pointerdown',e=>{
+    if(!world||!e.isPrimary||e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,w:el.clientWidth};
+    canvas.classList.add('held');
+  });
+  canvas.addEventListener('lostpointercapture',()=>{
+    drag=null;canvas.classList.remove('held');world?.tilt(0,0);
+  });
   el.addEventListener('pointermove',e=>{
+    if(drag&&drag.id===e.pointerId){
+      const x=Math.max(-2.8,Math.min(2.8,(e.clientX-drag.x)*7/drag.w));
+      const y=Math.max(-1.2,Math.min(1.2,(e.clientY-drag.y)*3/drag.w));
+      world.tilt(x,y);return;
+    }
     if(!world||e.pointerType!=='mouse'||!automatic())return;
     const r=el.getBoundingClientRect();
     world.tilt((e.clientX-r.x)/r.width*2-1,(e.clientY-r.y)/r.height*2-1);
@@ -91,11 +130,11 @@ const films={
   plan:{name:'出差前 · 语音交互示意',about:'把一句话里的日期、目的地和任务拆成逐日计划。'},
   note:{name:'出差中 · 随手记进展',about:'口述客户现场的进展，整理为待办和新机会。'},
   report:{name:'出差后 · 汇总出差报告',about:'汇总一周出差记录，生成可复查的出差报告。'},
-  lane:{name:'花灯里',repo:'huadeng-lane',hue:'lane',about:one('.cinema-notes p').textContent},
-  bead:{name:'拼豆魔法屋',repo:'BeadBound',hue:'bead',about:'选颜色、滑动铺豆，再按住熨斗。最喜欢的瞬间，是 52 颗拼豆全都归位，星星史莱姆在灯下醒来。'},
-  bus:{name:'末班车',repo:'last-bus',hue:'bus',about:'雨夜里开一班开往天亮的公交车。听乘客说话，留意后视镜，决定下一站要不要开门。'},
-  archive:{name:'编号 007',repo:'archive-007-last-handover',hue:'archive',about:'作为夜班档案员，在 3D 档案室里找齐七处线索。第一件事，是从碎纸机里拼回一张报废单。'},
-  taul:{name:'Taul · 作品短片',about:'云上工作室、RouteAI、出差助手、Doopoo 和我的四款网页游戏。'}
+  boundary:{name:'界线',repo:'boundary-game',about:one('.cinema-notes p').textContent},
+  lane:{name:'花灯里',repo:'huadeng-lane',about:'俯瞰街区，经营拉面店。切到第一人称，逛逛自己的街。'},
+  bead:{name:'拼豆魔法屋',repo:'BeadBound',about:'铺豆、熨烫，让 52 颗拼豆变成星星史莱姆。'},
+  archive:{name:'编号 007',repo:'archive-007-last-handover',about:'拼回报废单，在夜班档案室里找齐七处线索。'},
+  taul:{name:'Taul · 作品短片',about:'云上工作室 · AI 应用与独立游戏'}
 };
 const base=new URL('./',import.meta.url);
 const movie=id=>new URL(id+'.mp4',base).href;
@@ -190,7 +229,7 @@ function routing(){
   const frame=one('.screen-stage'),modes=many('.modes button',frame),ui=one('.router',frame);
   const stages=[
     ['请求中','待命','分发到首选模型，等待结果。'],
-    ['超时 · 重试','待命','等待一段时间再发起请求，逐次延长间隔。'],
+    ['超时 · 重试','待命','等待后重试，逐次延长间隔。'],
     ['重试失败','请求中','达到重试上限，改用备用模型。'],
     ['暂不可用','已返回','备用模型返回结果，创作流程继续。']
   ];
@@ -273,4 +312,6 @@ function graph(){
     make('circle',{cx:x,cy:y,r:random()*2.5+.77});
   }
 }
-graph();
+watch(one('.atlas'),(near,observer)=>{
+  if(near){observer?.disconnect();graph()}
+},{rootMargin:'320px'});

@@ -1,8 +1,8 @@
 import { build } from 'esbuild';
 import { writeFile } from 'node:fs/promises';
-const result = await build({
-  entryPoints: ['scene.js'], write: false, bundle: true,
-  format: 'esm', target: 'es2020', minify: true, legalComments: 'eof'
+const result=await build({
+  entryPoints:['scene.js','assembler.js'],write:false,bundle:true,
+  outdir:'../assets/sky',format:'esm',target:'es2020',minify:true,legalComments:'eof'
 });
-const source = result.outputFiles[0].text.replace(/[ \t]+$/gm, '');
-await writeFile('../assets/sky/scene.js', source);
+for(const file of result.outputFiles)
+  await writeFile(file.path,file.text.replace(/[ \t]+$/gm,''));

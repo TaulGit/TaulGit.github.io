@@ -1,3 +1,4 @@
+import { pack } from './pack.mjs';
 // Bake diffuse sky visibility into one byte per vertex. Orthographic depth
 // maps approximate the integral over a cosine-weighted hemisphere.
 import { makeModel } from './model.js';
@@ -50,4 +51,4 @@ for(let k=0;k<total;k++) {
   }
 }
 const out=Uint8Array.from(visible,(v,i)=>Math.round(255*v/(weight[i]||1)));
-writeFileSync(city?'../assets/studio/wuhan.bin':'../assets/sky/light.bin',out);
+writeFileSync(city?'../assets/studio/wuhan.bin':'../assets/sky/light.bin',pack(out));

@@ -5,10 +5,10 @@ import { balloon,blades } from './props.js';
 import { outcrop } from './terrain.js';
 import { terminal,waterfall,lights } from './animation.js';
 
-export async function mount(stage,canvas,onFrame=()=>{}) {
+export async function mount(stage,canvas,onFrame=()=>{},prepared) {
   const ctx=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   if(!ctx) throw Error('WebGL2 unavailable');
-  const model=load();
+  const model=load(false,prepared);
   const renderer=new T.WebGLRenderer({canvas,context:ctx,alpha:true,antialias:true});
   renderer.setClearColor(0,0);
   renderer.shadowMap.enabled=true;
@@ -22,7 +22,9 @@ export async function mount(stage,canvas,onFrame=()=>{}) {
   sun.castShadow=true;
   Object.assign(sun.shadow.camera,{top:6.3,bottom:-6.3,left:-6.3,right:6.3,near:1,far:29});
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.mapSize.set(2048,2048);
+  const mobile=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<850;
+  const shadowSize=mobile?1024:2048;
+  sun.shadow.mapSize.set(shadowSize,shadowSize);
   sun.shadow.bias=-.00022;
   sun.shadow.normalBias=.021;
   scene.add(sun,hemi,rim);
@@ -76,23 +78,35 @@ export async function mount(stage,canvas,onFrame=()=>{}) {
   let W,H,aspect,ready=false,view=true,elapsed=0,last=performance.now(),dirty=true;
 
   const still=()=>!state.active||stage.dataset.freeze==='yes';
+  let quality=1,slow=0,animId=0;
+  function request(){
+    dirty=true;
+    if(ready&&!animId&&view&&!document.hidden)animId=requestAnimationFrame(draw);
+  }
   const setSize=()=>{
     W=stage.clientWidth; H=stage.clientHeight;
     aspect=W/H;
     if(!W||!H)return;
-    renderer.setPixelRatio(Math.min(2048/Math.max(W,H),Math.max(W<550?1.8:1.27,devicePixelRatio),2));
-    renderer.setSize(W,H,false);
-    dirty=true;
+    const cap=mobile?1480:2200;
+    const ratio=Math.min(cap/Math.max(W,H),Math.max(W<550?1.8:1.27,devicePixelRatio),2)*quality;
+    renderer.setDrawingBufferSize(W,H,ratio);
+    request();
   };
   const ob=new ResizeObserver(setSize);ob.observe(stage);setSize();
-  new IntersectionObserver(([e])=>{view=e.isIntersecting;last=performance.now();dirty=true}).observe(stage);
+  new IntersectionObserver(([e])=>{view=e.isIntersecting;last=performance.now();if(view)request()}).observe(stage);
+  document.addEventListener('visibilitychange',()=>{last=performance.now();request()});
+  new MutationObserver(request).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   const color=new T.Color();
   const mix=(c,a,b,f)=>c.set(a).lerp(color.set(b),f);
   function draw(now) {
-    requestAnimationFrame(draw);
+    animId=0;
     if(!view||!W||!H||document.hidden)return;
-    const dt=Math.min(.084,(now-last)/1000);
-    if(!dirty && dt<1/53)return;
+    const dt=Math.max(0,Math.min(.084,(now-last)/1000));
+    if(!dirty&&dt<1/(mobile?38:68)){animId=requestAnimationFrame(draw);return}
+    if(ready&&elapsed>1&&mobile&&quality>.72&&!still()){
+      slow=Math.max(0,slow+(dt>.048?1:-.5));
+      if(slow>15){quality=Math.max(.72,quality-.14);slow=0;setSize()}
+    }
     last=now;
     const isStill=still();
     const dark=document.documentElement.dataset.theme==='dark'?1:0;
@@ -103,7 +117,7 @@ export async function mount(stage,canvas,onFrame=()=>{}) {
     const f=state.night;
     mix(mist.value,0xb2ddff,0x5164be,f);
     const changed=onFrame(state,dt,isStill);
-    if(!dirty&&ready&&(!state.active||isStill)&&!changed&&f===dark&&f===state.lastTheme)return;
+    if(!dirty&&ready&&isStill&&!changed&&f===dark&&f===state.lastTheme)return;
     state.lastTheme=f;
     dirty=false;
     mix(hemi.color,0xc8e5ff,0x8aa1ff,f);mix(hemi.groundColor,0xefddff,0xb68eeb,f);
@@ -126,13 +140,16 @@ export async function mount(stage,canvas,onFrame=()=>{}) {
     root.position.y=.063*sin(t*.815);
     paint(t,state.x,state.y,state.mood,state.display);flow(t,f);illuminate(t,f);
     renderer.render(scene,camera);
-    if(!ready){ready=true;stage.classList.add('ready')}
+    if(!stage.classList.contains('ready')){ready=true;stage.classList.add('ready')}
+    if(!isStill&&!animId)animId=requestAnimationFrame(draw);
   }
   await renderer.compileAsync(scene,camera);
-  draw(performance.now());
+  // The island may finish loading while a deep link is already below it.
+  if(view&&!document.hidden)draw(performance.now());
+  else ready=true;
   const ray=new T.Raycaster();
   return {
-    state, anchors:anchors3D, resize:setSize, invalidate(){dirty=true},
+    state, anchors:anchors3D, resize:setSize, invalidate:request,
     project(id) {
       const p=anchors3D[id].clone().add(root.position).project(camera);
       return [(1+p.x)*W/2,(1-p.y)*H/2,p.z];

@@ -1,3 +1,4 @@
+import { prepare } from './prepare.js';
 const $=(q,el=document)=>el.querySelector(q);
 const all=(q,el=document)=>Array.from(el.querySelectorAll(q));
 const root=document.documentElement, body=document.body;
@@ -18,7 +19,11 @@ function paintTheme() {
   const night=root.dataset.theme==='dark';
   for(const el of [$('#theme'),$('#light')]) label(el,night?'切换至白天':'切换至夜晚');
   if(night)body.classList.add('has-night');
-  if(!worldReady())$('.poster img').src=night?'assets/sky/moon.webp':'assets/sky/island.webp';
+  if(!worldReady()){
+    const base=night?'assets/sky/moon':'assets/sky/island';
+    $('.poster source').srcset=base+'-small.webp';
+    $('.poster img').src=base+'.webp';
+  }
   $('meta[name=theme-color]').content=night?'#101d42':'#addaff';
 }
 paintTheme();
@@ -41,12 +46,17 @@ document.addEventListener('click',e=>{
 header.addEventListener('focusout',e=>{if(e.relatedTarget&&!header.contains(e.relatedTarget))toggleMenu(false)});
 const links=all('a[href^="#"]',menu);
 const sections=links.map(a=>$(a.hash));
+let activeSection=0;
 function onScroll(){
+  const limit=innerHeight*.31;
+  const current=scrollY<limit?0:sections.findLastIndex(el=>el.getBoundingClientRect().top<limit);
   header.classList.toggle('filled',scrollY>38);
-  const current=sections.findLastIndex(el=>el.getBoundingClientRect().top<innerHeight*.31);
+  if(activeSection===current)return;
+  activeSection=current;
   links.forEach((a,i)=>i===current?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
 }
-window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('pageshow',onScroll);
 let statusTimer;
 function notify(message){
   clearTimeout(statusTimer);$('#status').textContent=message;
@@ -145,28 +155,44 @@ const tour=$('.tour'), panel=$('.tour-card'), hint=$('.hint');
 const wide=()=>matchMedia('(min-width:781px) and (min-aspect-ratio: 11/10), (min-width:1201px), (max-height:570px) and (orientation:landscape)').matches;
 const scenes={
   pc:{name:'AI 作品集',en:'01 / Desktop',yaw:-.34,pitch:.18,zoom:2.29,target:[-.38,2.43,.42],
-    text:'用多 Agent 规划一趟旅行，或跟着剧本完成一段 AI 漫剧创作。',
+    text:'规划一次旅行，或把剧本做成漫剧。',
     links:[['RouteAI 回放','portfolio/routeai.html#recording'],['Doopoo','#doopoo']]},
-  game:{name:'星匣游戏创作',en:'02 / Arcade',yaw:.43,pitch:.26,zoom:3.12,target:[-2.83,1,.88],
-    text:'从玩法、画面到声音，我把不同题材的创意做成可以在网页里玩的游戏。',
+  game:{name:'游戏放映厅',en:'02 / Arcade',yaw:.43,pitch:.26,zoom:3.12,target:[-2.83,1,.88],
+    text:'从《界线》开始，看看我做的四款游戏。',
     links:[['实机放映厅','#games'],['去星匣试玩','https://game.virtualoverapp.com/user/46900']]},
   fan:{name:'学术成果',en:'03 / Research',yaw:.64,pitch:.18,zoom:2.05,target:[2.56,3.31,-1.7],
-    text:'我关注 NLP、后训练与 AI 应用，研究涉及实体识别、知识图谱和旅游资源分类。',links:[['阅读研究记录','#publications']]},
+    text:'从实体识别到旅游知识图谱。',links:[['阅读研究记录','#publications']]},
   mail:{name:'联系我',en:'04 / Mailbox',yaw:-.19,pitch:.18,zoom:3.08,target:[2.77,1.03,1.73]},
   camp:{name:'关于我',en:'05 / Campsite',yaw:2.99,pitch:.22,zoom:2.56,target:[-.51,.91,-2.42],
-    text:'我是廖望，也叫 Taul，在杭州电子科技大学读硕士。本科就读于福州大学，专业是信息管理与信息系统。',links:[['关于我','#about'],['实习经历','#experience']]},
+    text:'廖望，福州大学本科，杭州电子科技大学硕士在读。',links:[['关于我','#about'],['实习经历','#experience']]},
   pet:{name:'橘猫的午休',en:'06 / Cat nap',yaw:-.18,pitch:.188,zoom:3.69,target:[-.15,4.19,.41],
     text:'嘘，小家伙正趴在显示器上睡觉。'}
 };
 let recording,productImage,advanceScreen;
 let world,entered=false,spot='',prior,pointer=null,velocity=0,hover='',hoverTime=0;
 const goal={yaw:0,pitch:.366,zoom:.956,target:[0,1.013,0]};
+const fingers=new Map();
+let pinch=null;
+const zoomIn=$('#zoom-in'),zoomOut=$('#zoom-out');
+function zoomTo(value){
+  if(!world||!entered)return;
+  const base=spot?scenes[spot].zoom:1;
+  const lo=spot?base*.72:.76,hi=spot?base*1.43:2.6;
+  goal.zoom=clamp(value,lo,hi);
+  zoomIn.disabled=goal.zoom>=hi;
+  zoomOut.disabled=goal.zoom<=lo;
+  tour.classList.add('handled');
+  world.invalidate();
+}
+zoomIn.onclick=()=>zoomTo(goal.zoom*1.18);
+zoomOut.onclick=()=>zoomTo(goal.zoom/1.18);
+$('.zoom-note span').textContent=matchMedia('(pointer:coarse)').matches?'双指缩放':'滚轮缩放';
 function setGoal(settings) {
   if(!world)return;
   const now=world.state.yaw;
   goal.yaw=now+Math.atan2(Math.sin(settings.yaw-now),Math.cos(settings.yaw-now));
   goal.pitch=settings.pitch; goal.zoom=settings.zoom; goal.target=settings.target;
-  velocity=0;world.invalidate();
+  velocity=0;zoomIn.disabled=false;zoomOut.disabled=false;world.invalidate();
 }
 function reset(){
   setGoal({yaw:0,pitch:.366,zoom:.956,target:[0,1.013,0]});
@@ -219,7 +245,7 @@ function enter(key,fromHistory=false) {
     entered=true;
     body.classList.add('immersed');
     $('.reading').inert=true;header.inert=true;
-    tour.hidden=false;
+    tour.hidden=false;tour.classList.remove('handled');
     world.resize();
     $('#exit').focus({preventScroll:true});
   }
@@ -227,7 +253,7 @@ function enter(key,fromHistory=false) {
 }
 function exit() {
   if(!entered)return;
-  entered=false;
+  entered=false;pinch=null;pointer=null;fingers.clear();canvas.classList.remove('held');
   body.classList.remove('immersed','focused');
   $('.reading').inert=false;header.inert=false;
   tour.hidden=true;spot='';world.state.display=null;advanceScreen=null;panel.replaceChildren();reset();
@@ -260,7 +286,7 @@ all('[data-point]').forEach(el=>el.onclick=e=>{
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 function frame(state,dt,still) {
   const prev=[state.yaw,state.pitch,state.zoom,state.frame,state.cx,state.cy,...state.target.toArray()];
-  const p=still?1:1-Math.exp(-dt*(pointer?26:6.7));
+  const p=still?1:1-Math.exp(-dt*(pinch?37:pointer?28:7.7));
   if(!pointer&&Math.abs(velocity)>.014&&!still&&state.active) {
     goal.yaw+=velocity*dt;
     velocity*=Math.exp(-dt*5);
@@ -271,8 +297,9 @@ function frame(state,dt,still) {
   state.cx=ease(state.cx,entered&&spot&&desktop?(h<=570?.29:.336):.5);
   state.cy=ease(state.cy,entered?spot&&!desktop?.324:.481:.5);
   state.frame=ease(state.frame,w/size);
-  state.pitch=ease(state.pitch,goal.pitch);
-  state.yaw=ease(state.yaw,goal.yaw);
+  const parallax=!entered&&!pointer&&!still&&Math.abs(goal.yaw)<.001&&goal.pitch===.366;
+  state.pitch=ease(state.pitch,goal.pitch+(parallax?state.y*.016:0));
+  state.yaw=ease(state.yaw,goal.yaw+(parallax?state.x*.029:0));
   state.zoom=ease(state.zoom,goal.zoom);
   state.target.x=ease(state.target.x,goal.target[0]);
   state.target.y=ease(state.target.y,goal.target[1]);
@@ -297,51 +324,78 @@ function bindWorld() {
   pause(reduce.matches);
   $('#pause').onclick=()=>pause(world.state.active);
   reduce.addEventListener('change',()=>pause(reduce.matches));
+  const gap=()=>{
+    const [a,b]=Array.from(fingers.values());
+    return Math.max(12,Math.hypot(a.x-b.x,a.y-b.y));
+  };
+  function release(){
+    canvas.classList.remove('held');
+    pointer=null;
+  }
   canvas.onpointerdown=e=>{
-    if(!e.isPrimary||e.button!==0)return;
+    if(e.button!==0||(!e.isPrimary&&(!entered||e.pointerType!=='touch')))return;
+    if(e.pointerType==='touch'){
+      if(fingers.size===2)return;
+      fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    }
     canvas.setPointerCapture(e.pointerId);
-    setHover('');
-    pointer={x:e.clientX,y:e.clientY,downX:e.clientX,downY:e.clientY,time:e.timeStamp,moved:false,initialYaw:goal.yaw,initialPitch:goal.pitch};
-    velocity=0;
+    setHover('');velocity=0;
+    if(entered&&fingers.size===2){
+      release();pinch={start:gap(),zoom:goal.zoom};return;
+    }
+    if(e.isPrimary)pointer={id:e.pointerId,x:e.clientX,y:e.clientY,downX:e.clientX,downY:e.clientY,time:e.timeStamp,moved:false,initialYaw:goal.yaw,initialPitch:goal.pitch};
   };
   canvas.onpointermove=e=>{
+    const finger=fingers.get(e.pointerId);
+    if(finger){finger.x=e.clientX;finger.y=e.clientY}
+    if(pinch){
+      if(finger&&fingers.size===2)zoomTo(pinch.zoom*gap()/pinch.start);
+      return;
+    }
     if(!e.isPrimary)return;
-    const [x,y]=local(e);
-    if(pointer) {
-      const d=Math.hypot(e.clientX-pointer.downX,e.clientY-pointer.downY);
-      if(!pointer.moved&&d<5)return;
-      if(!entered&&e.pointerType==='touch'&&!pointer.moved&&Math.abs(e.clientX-pointer.downX)<1.22*Math.abs(e.clientY-pointer.downY))return;
-      pointer.moved=true; canvas.classList.add('held');
-      const amount=5.14/Math.min(stage.clientWidth,stage.clientHeight);
+    if(pointer&&pointer.id===e.pointerId){
+      const dx=e.clientX-pointer.downX,dy=e.clientY-pointer.downY;
+      const touch=e.pointerType==='touch';
+      if(!pointer.moved&&Math.hypot(dx,dy)<(touch?7:4))return;
+      if(!entered&&touch&&!pointer.moved&&Math.abs(dx)<1.18*Math.abs(dy))return;
+      if(!pointer.moved){canvas.classList.add('held');setHover('')}
+      pointer.moved=true;
+      const amount=(touch?4.44:4.96)/Math.min(stage.clientWidth,stage.clientHeight)/Math.sqrt(Math.max(1,goal.zoom/1.65));
       const turn=(pointer.x-e.clientX)*amount;
-      goal.yaw+=turn;goal.pitch=clamp(goal.pitch+(e.clientY-pointer.y)*amount*.61,-.075,1.05);
-      velocity=clamp(800*turn/Math.max(9,e.timeStamp-pointer.time),-2.85,2.85);
+      goal.yaw+=turn;
+      goal.pitch=clamp(goal.pitch+(e.clientY-pointer.y)*amount*(touch&&!entered?.38:.63),-.075,1.05);
+      const speed=clamp(900*turn/Math.max(7,e.timeStamp-pointer.time),-3.35,3.35);
+      velocity=velocity*.36+speed*.64;
       Object.assign(pointer,{x:e.clientX,y:e.clientY,time:e.timeStamp});
       world.invalidate();
     }else if(e.pointerType!=='touch'&&e.timeStamp-hoverTime>47){
-      hoverTime=e.timeStamp;
+      const [x,y]=local(e);hoverTime=e.timeStamp;
       setHover(world.hit(x,y),x,y);
       world.invalidate();
     }
   };
-  const release=()=>{
-    canvas.classList.remove('held');
-    pointer=null;
-  };
-  canvas.onpointerup=e=>{
-    if(!e.isPrimary||!pointer)return;
-    const key=!pointer.moved?world.hit(...local(e)):'';
-    if(e.timeStamp-pointer.time>97)velocity=0;
-    release();
+  const finish=e=>{
+    fingers.delete(e.pointerId);
+    if(fingers.size<2)pinch=null;
+    if(!pointer||e.pointerId!==pointer.id)return;
+    const tapped=e.type==='pointerup'&&!pointer.moved&&Math.hypot(e.clientX-pointer.downX,e.clientY-pointer.downY)<8;
+    const key=tapped?world.hit(...local(e)):'';
+    if(e.type!=='pointerup'){
+      if(!entered){goal.yaw=pointer.initialYaw;goal.pitch=pointer.initialPitch}
+      velocity=0;
+    }else if(e.timeStamp-pointer.time>84)velocity=0;
+    release();world.invalidate();
     if(key==='pc'&&spot==='pc'){advanceScreen?.();return}
     if(key==='pet'&&spot==='pet'){$('#pet')?.click();return}
     if(key)enter(key);
   };
-  canvas.onlostpointercapture=release;
-  canvas.onpointercancel=()=>{
-    if(pointer){goal.yaw=pointer.initialYaw;goal.pitch=pointer.initialPitch;velocity=0}
-    release();
-  };
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=finish;
+  canvas.addEventListener('wheel',e=>{
+    if(!entered||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+    zoomTo(goal.zoom*Math.exp(-clamp(pixels,-130,130)*.00164));
+  },{passive:false});
   canvas.onpointerleave=()=>{setHover('');world.invalidate()};
   window.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch'||reduce.matches||!world.state.active||scrollY>innerHeight)return;
@@ -362,14 +416,20 @@ function bindWorld() {
   };
 }
 document.addEventListener('keydown',e=>{
-  if(dialog.open)return;
+  if($('dialog[open]'))return;
+  if(entered&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&['+','=','-','_','0'].includes(e.key)){
+    e.preventDefault();
+    if(e.key==='0')enter('');
+    else zoomTo(goal.zoom*(['+','='].includes(e.key)?1.18:1/1.18));
+    return;
+  }
   if(e.key==='Escape'){
     if(entered)leaveTour();
     else if(header.classList.contains('open')){toggleMenu(false);$('#hamburger').focus()}
     else if(stage.classList.contains('turned'))reset();
   }
   if(entered&&e.key==='Tab'){
-    const items=[canvas,...all('a,button',tour)].filter(el=>el.offsetWidth);
+    const items=[canvas,...all('a,button:not(:disabled)',tour)].filter(el=>el.offsetWidth);
     if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}
     if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}
   }
@@ -387,9 +447,12 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();staticView()})
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 try {
   const sceneModule=import('./scene.js');
+  const prepared=prepare();
+  // The poster and ordinary anchor links stay usable if WebGL is absent.
+  prepared.catch(()=>{});
   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
   const {mount}=await sceneModule;
-  world=await mount(stage,canvas,frame);
+  world=await mount(stage,canvas,frame,prepared);
   bindWorld();body.classList.add('interactive');syncTour();
 } catch (error) {
   console.warn('3D unavailable. Showing the illustrated home page.',error);
@@ -409,10 +472,10 @@ async function showDesktop() {
   const program=$('.program',desktop);
   const descriptions=[
     ['核对需求','武汉一日步行，预算 300 元。用一段离线记录，看看多 Agent 如何规划这一天。'],
-    ['并行检索','两个研究分支分别取证，汇总出 6 个候选地点。这里使用固定示例数据。'],
-    ['编排行程','从候选地点中选出黄鹤楼、户部巷和昙华林，按已检索的地点编号编排。'],
-    ['校验约束','含休息在内共 345 分钟，估算 130 元。票价和路况均为离线示例。'],
-    ['人工审核','流程暂停，等用户确认后再从检查点继续。屏幕上是这次示例确认的结果。']
+    ['并行检索','两个分支并行检索，找到 6 个候选地点。'],
+    ['编排行程','选出黄鹤楼、户部巷、昙华林，按顺序串成路线。'],
+    ['校验约束','含休息共 345 分钟，预计 130 元。'],
+    ['人工审核','暂停等用户确认，再从检查点继续。']
   ];
   let mode='route',step=0;
   const current=key=>desktop.isConnected&&mode===key;
@@ -449,7 +512,7 @@ async function showDesktop() {
       }
     }else{
       program.innerHTML=`<h2>AI 漫剧平台</h2>
-        <p>我参与了从剧本、角色到分镜和时间轴的全栈开发。平台上线后日均 500+ 次调用。</p>
+        <p>参与漫剧创作平台全栈开发，上线后日均调用 500+ 次。</p>
         <a class="text-link" href="https://doopoo.ai/" target="_blank" rel="noopener noreferrer">访问产品 ${icon('ArrowUpRight')}</a>
         <a class="text-link" href="#doopoo">项目介绍 ${icon('ArrowUpRight')}</a>`;
       $('a[href="#doopoo"]',program).onclick=e=>{

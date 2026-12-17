@@ -21,7 +21,7 @@ async function picture(key,path){
 export async function ready(){
  const font=await new FontFace('Outfit','url('+file('sky/outfit.woff2')+')',{weight:'100 900'}).load();document.fonts.add(font);
  await Promise.all([picture('day','sky/day.webp'),picture('night','sky/night.webp'),picture('desk','doopoo-platform.jpg'),picture('mail','studio/mail.webp')]);
- for(const id of ['plan','note','report','lane','bead','archive','bus']){
+ for(const id of ['plan','note','report','lane','bead','archive','boundary']){
   const v=document.createElement('video');v.src=file('studio/'+id+'.mp4');v.muted=true;v.playsInline=true;
   await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no});videos[id]=v;
  }
@@ -63,9 +63,9 @@ async function seek(id,t){
 function drawWorld(n){
  const callbacks=jobs;jobs=[];callbacks.forEach(f=>f(t0+(n+1)*1000/rate));
 }
-const path=['lane','bead','bus','archive'];
+const path=['boundary','lane','bead','archive'];
 const scenes=[
- [0,'intro'],[4,'trip'],[10,'phone'],[16,'creation'],[20,'lane'],[24,'bead'],[27.5,'bus'],[30.5,'archive'],[33.5,'end']
+ [0,'intro'],[4,'trip'],[10,'phone'],[16,'creation'],[20,'boundary'],[24,'lane'],[27.5,'bead'],[30.5,'archive'],[33.5,'end']
 ];
 export async function paint(n){
  const t=n/rate;
@@ -160,11 +160,11 @@ export async function paint(n){
   });
  }else{
   const i=path.indexOf(id);
-  const tt=[a<2.28?a*1.71:4.85+(a-2.28)*1.99, a<1.64?a*4.75:8.23+(a-1.64)*2.15,.33+a*1.62,a<1?a:1.52+(a-1)*1.63][i];
+  const tt=[a<2.25?4.68+a*1.17:8.11+(a-2.25)*1.65,a<1.8?a*2.15:4.92+(a-1.8)*2.19,a<1.4?a*5.62:8.24+(a-1.4)*2.48,a<1?a:1.52+(a-1)*1.63][i];
   const v=await seek(id,tt);c.drawImage(v,0,0,W,H);
-  const veil=c.createLinearGradient(0,388,0,720);veil.addColorStop(0,'#05113200');veil.addColorStop(1,'#08142fc9');rect(0,388,W,332,veil);
-  fadeTitle(['花灯里','拼豆魔法屋','末班车','编号 007'][i],61,611,58,a*1.65,white,700);
-  fadeTitle(['一家拉面店，一条会长大的街。','拼好 52 颗豆子，唤醒星星史莱姆。','开往天亮的夜班公交。','在档案室里，拼回被撕碎的线索。'][i],63,664,25,a*1.6-.18,white,500);
+  const veil=c.createLinearGradient(0,388,0,720);veil.addColorStop(0,'#05113200');veil.addColorStop(1,'#071126e6');rect(0,388,W,332,veil);
+  fadeTitle(['界线','花灯里','拼豆魔法屋','编号 007'][i],61,611,58,a*1.65,white,700);
+  fadeTitle(['半空换色，找到落点。','开一家拉面店，经营一条街。','拼好 52 颗豆子，唤醒史莱姆。','拼回报废单，找出七处线索。'][i],63,664,25,a*1.6-.18,white,500);
   line('04   /   GAMEPLAY     0'+(i+1),1210,660,20,white,650,'right');
  }
  if(which>0&&a<.36){

@@ -19,7 +19,7 @@ export async function postcard(frame,canvas,labels) {
   const key=new T.DirectionalLight(0xffeccf,2.11),hemi=new T.HemisphereLight(0xfff9ff,0xffd2b1,1.91),rim=new T.DirectionalLight(0xeaf8ff,.88);
   key.position.set(-7,11,4);rim.position.set(6,6,-6);
   key.castShadow=true;Object.assign(key.shadow.camera,{left:-6,right:6,top:5,bottom:-5,near:1,far:27});
-  key.shadow.camera.updateProjectionMatrix();key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.022;key.shadow.bias=-.00021;
+  key.shadow.camera.updateProjectionMatrix();const shadow=frame.clientWidth<500?1024:1536;key.shadow.mapSize.set(shadow,shadow);key.shadow.normalBias=.022;key.shadow.bias=-.00021;
   const material=new T.MeshPhongMaterial({vertexColors:true,shininess:12,specular:0x171a1f});
   const model=new T.Mesh(geometry,material);
   model.castShadow=model.receiveShadow=true;
@@ -38,7 +38,7 @@ export async function postcard(frame,canvas,labels) {
     if(d<closest){closest=d;offsets[1]=i/120}
   }
   const to=vec(0,1.045,0),eye=vec(),a=vec(),ndc=vec();
-  let w,h,span=10.83,t=0,prev=0,renderId=0,active=false,motion=false,invalid=true;
+  let w,h,labelSize=30,span=10.83,t=0,prev=0,renderId=0,active=false,motion=false,invalid=true;
   let yaw=.17,pitch=.49,zoom=1,x=0,y=0,focal=0,destination=-1,at=.204,target=.204;
   let from=at,travelTime=1,travel=1;
   function resize(){
@@ -80,13 +80,13 @@ export async function postcard(frame,canvas,labels) {
     const width=span/zoom;
     Object.assign(camera,{left:-width/2,right:width/2,top:width*h/w/2,bottom:-width*h/w/2});
     camera.updateProjectionMatrix();camera.updateMatrixWorld();renderer.render(scene,camera);
+    if(labels.length&&invalid&&labels[0].offsetWidth)labelSize=labels[0].offsetWidth;
     labels.forEach((el,i)=>{
       ndc.copy(nodes[i]).project(camera);
-      const margin=el.offsetWidth/2+4;
+      const margin=labelSize/2+4;
       const left=Math.max(margin,Math.min(w-margin,w*(.5+ndc.x*.5)));
-      const top=Math.max(el.offsetHeight+7,h*(.5-ndc.y*.5));
-      el.style.setProperty('--lx',left.toFixed(1)+'px');
-      el.style.setProperty('--ly',top.toFixed(1)+'px');
+      const top=Math.max(labelSize+7,h*(.5-ndc.y*.5));
+      el.style.transform='translate3d('+left.toFixed(1)+'px,'+top.toFixed(1)+'px,0)';
     });
     invalid=false;
     if(motion)renderId=requestAnimationFrame(render);
