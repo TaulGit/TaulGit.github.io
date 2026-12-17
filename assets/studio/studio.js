@@ -33,12 +33,14 @@ for(const id of ['lightbox','projection']){
   one('button',modal).onclick=()=>modal.close();
   modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 }
-one('.id-photo').onclick=()=>{
-  const modal=one('#lightbox'),img=one('img',modal);
-  modal.classList.remove('desk-fullscreen');modal.setAttribute('aria-label','廖望的证件照');
+for(const button of many('.portrait button[aria-haspopup=dialog]'))button.onclick=()=>{
+  const modal=one('#lightbox'),img=one('img',modal),source=one('img',button);
+  const formal=button.classList.contains('id-photo');
+  modal.classList.remove('desk-fullscreen');
+  modal.setAttribute('aria-label',formal?'廖望的证件照':'Taul 的头像');
   img.classList.remove('zoom');img.onclick=null;
-  img.src='assets/studio/taul.webp';img.alt='廖望';
-  one('p',modal).textContent='廖望 · Taul';
+  img.src=formal?'assets/studio/taul.webp':source.src;img.alt=source.alt;
+  one('p',modal).textContent=formal?'廖望 · Taul':'Taul';
   modal.showModal();
 };
 for(const group of many('[data-switch]')){
@@ -141,6 +143,11 @@ const movie=id=>new URL(id+'.mp4',base).href;
 const poster=id=>new URL(id+'.webp',base).href;
 const projector=one('#projection'),big=one('video',projector);
 let returnPlayer=null;
+// Media loading resets playbackRate to defaultPlaybackRate, including on iOS.
+function setRate(video,rate){
+  video.defaultPlaybackRate=rate;
+  video.playbackRate=rate;
+}
 function project(id,player=null){
   const f=films[id];returnPlayer=player;
   projector.classList.toggle('portrait-film',!f.repo&&id!=='taul');
@@ -148,6 +155,7 @@ function project(id,player=null){
   one('p',projector).textContent=(id==='taul'?'':f.repo?'实机录像 · ':'功能演示 · ')+f.about;
   big.setAttribute('aria-label',f.name);
   if(id!=='taul')big.poster=poster(id);else big.removeAttribute('poster');
+  setRate(big,player?.defaultPlaybackRate||1);
   big.src=movie(id);
   if(player)big.currentTime=player.currentTime;
   projector.showModal();
@@ -176,9 +184,21 @@ function player(el){
     el.style.setProperty('--progress',String(percent));
     if(!seeking)bar.value=percent*100;
   };
+  const rateButton=one('.speed',el);
+  if(rateButton){
+    const updateRate=fast=>{
+      setRate(video,fast?2:1);
+      const action=fast?'切换到原速':'切换到 2 倍速';
+      rateButton.textContent=fast?'2×':'1×';
+      rateButton.title=action;
+      rateButton.setAttribute('aria-label','当前 '+(fast?'2 倍速':'原速')+'，'+action);
+    };
+    updateRate(true);
+    rateButton.onclick=()=>updateRate(video.defaultPlaybackRate!==2);
+  }
   function playIfNeeded(){
     if(visible&&onPage()&&(preference??automatic())){
-      if(video.src!==movie(id)){video.src=movie(id);if(id==='plan')video.currentTime=2.74}
+      if(video.src!==movie(id)){video.src=movie(id);if(id==='plan')video.currentTime=1}
       if(video.paused)video.play().catch(mode);
     }else video.pause();
   }
@@ -220,7 +240,7 @@ function player(el){
   bar.onchange=()=>{seeking=false;progress()};
   one('.bigger',el).onclick=()=>project(id,video);
   sources.add(playIfNeeded);mode();
-  watch(video,show=>{visible=show;playIfNeeded()},{threshold:.23});
+  watch(video,show=>{visible=show;playIfNeeded()},{threshold:rateButton ? .46 : .23});
 }
 many('[data-player]').forEach(player);
 

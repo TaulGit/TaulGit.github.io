@@ -19,6 +19,9 @@ for(const block of document.querySelectorAll('.work-card,.featured,.case-section
 const media=[];
 for(const video of document.querySelectorAll('video[data-preview]')){
  let onScreen=false;
+ if(video.dataset.preview==='plan'){
+  video.defaultPlaybackRate=2;video.playbackRate=2;
+ }
  function refresh(){
   if(permitted()&&!document.hidden&&onScreen){
     if(!video.src)video.src=new URL('../studio/'+video.dataset.preview+'.mp4',import.meta.url);
