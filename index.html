@@ -18,8 +18,16 @@
     const below = location.hash && !/^#(?:top|main-content|island(?:-.*)?)$/.test(location.hash)
     if (below) {
       document.documentElement.classList.add('off-island', 'landing')
+      // Gallery links position their own content. A late native scroll restore on
+      // reload can otherwise undo an early close while images are still loading.
+      const gallery = /^#(?:atlas|study)-/.test(location.hash)
+      const restoration = history.scrollRestoration
+      if (gallery) history.scrollRestoration = 'manual'
       const settled = () => document.documentElement.classList.remove('landing')
-      window.addEventListener('pageshow', () => requestAnimationFrame(() => requestAnimationFrame(settled)), {once:true})
+      window.addEventListener('pageshow', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (gallery) history.scrollRestoration = restoration
+        settled()
+      })), {once:true})
       window.addEventListener('pointerdown', settled, {once:true,passive:true})
     } else {
       const scene = document.createElement('link')
@@ -406,7 +414,7 @@
           <figcaption>
             <div class="kicker"><svg aria-hidden="true" class="icon GraduationCap"><use href="#i-GraduationCap"/></svg> 2026 · 《图书馆学研究》第 9 期</div>
             <h3>把景点连成一张图</h3>
-            <p>从景区介绍中提取实体和关系。点选标签，找出景区之间的联系。</p>
+            <p>从景区介绍中提取实体和关系。点标签，找同类景区。</p>
             <div class="places" role="group" aria-label="切换知识图谱中的景区">
               <button type="button" aria-pressed="true">西湖</button>
               <button type="button" aria-pressed="false">三坊七巷</button>
