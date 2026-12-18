@@ -128,6 +128,17 @@
           <div><button class="round" id="zoom-out" aria-label="缩小" title="缩小">−</button><button class="round" id="zoom-in" aria-label="放大" title="放大">+</button><button class="round" id="light" title="切换昼夜" aria-label="切换昼夜"><svg aria-hidden="true" class="icon Sun"><use href="#i-Sun"/></svg><svg aria-hidden="true" class="icon Moon"><use href="#i-Moon"/></svg></button><button type="button" class="round" id="wide" title="全岛视角" aria-label="全岛视角"><svg aria-hidden="true" class="icon Scan"><use href="#i-Scan"/></svg></button></div>
         </div>
         <div class="zoom-note" aria-hidden="true">拖动旋转 · <span>滚轮缩放</span></div>
+        <button class="round build-open" type="button" data-model><svg class="icon" aria-hidden="true"><use href="#i-Layers"/></svg>建模对比</button>
+        <div class="build-view" hidden>
+          <a class="model-credit" href="https://github.com/TaulGit/TaulGit.github.io/tree/main/src" target="_blank" rel="noopener noreferrer"><span></span>建模源码 <svg class="icon" aria-hidden="true"><use href="#i-ArrowUpRight"/></svg></a>
+          <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
+          <div class="build-tools">
+            <button type="button" data-split="100">白模</button>
+            <input type="range" min="0" max="100" value="46" aria-label="白模占比">
+            <button type="button" data-split="0">成品</button>
+            <button type="button" class="pill primary done-build">探索浮岛 <svg class="icon" aria-hidden="true"><use href="#i-ArrowUpRight"/></svg></button>
+          </div>
+        </div>
         <div class="tour-card" hidden aria-live="polite"></div>
         <nav aria-label="岛上地点" class="dock">
           <button data-point="pc"><svg aria-hidden="true" class="icon Monitor"><use href="#i-Monitor"/></svg>电脑</button><button data-point="game"><svg aria-hidden="true" class="icon Gamepad2"><use href="#i-Gamepad2"/></svg>掌机</button><button data-point="fan"><svg aria-hidden="true" class="icon Wind"><use href="#i-Wind"/></svg>风机</button><button data-point="mail"><svg aria-hidden="true" class="icon Mail"><use href="#i-Mail"/></svg>信箱</button><button data-point="camp"><svg aria-hidden="true" class="icon TentTree"><use href="#i-TentTree"/></svg>营地</button><button data-point="pet"><svg aria-hidden="true" class="icon Cat"><use href="#i-Cat"/></svg>橘猫</button>
@@ -290,7 +301,7 @@
           <div class="bio-text">
             <h2 id="about-h">你好，我是廖望<span class="period">。</span></h2>
             <p>我本科毕业于福州大学信管，<span>目前在杭电</span><span>读管科硕士</span>，<span>方向NLP和LLM后训练</span></p>
-            <p>做训练，也做AI开发和各种应用，<span>比如写点<a href="#games">游戏</a>，</span><span><a href="#top">这座浮岛</a>也是我的作品。</span></p>
+            <p>做训练，也做AI开发和各种应用，<span>比如写点<a href="#games">游戏</a>，</span><span><a href="#island-build" data-model title="拖动对比白模与成品">这座浮岛</a>也是我的作品。</span></p>
           </div>
           <div class="social-links">
             <a class="social-link" href="https://blog.csdn.net/m0_67262022?spm=1000.2115.3001.5343" target="_blank" rel="noopener noreferrer">CSDN<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
@@ -688,6 +699,7 @@
   </dialog>
   <div id="status" role="status"></div>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+    <symbol id="i-Layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
     <symbol id="i-Mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol>
     <symbol id="i-Copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
     <symbol id="i-Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>

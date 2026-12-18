@@ -589,3 +589,58 @@ body:not(.interactive) #world{visibility:hidden}
  .tour-card .shelf-links{margin-top:4px}
  .tour-card .shelf-links .text-link{font-size:.74rem}
 }
+
+/* Material comparison shares the active camera and canvas. */
+.build-open,.build-tools{
+ position:absolute;z-index:3;left:50%;transform:translateX(-50%);color:var(--ink);background:var(--nav);
+ border:1px solid var(--border);box-shadow:var(--shadow);backdrop-filter:blur(13px);white-space:nowrap
+}
+.build-open{top:4vh;height:43px;width:auto;padding:0 19px;font-size:14px;gap:8px;font-weight:600}
+.build-open:hover{background:var(--surface);color:var(--accent)}
+.build-open .icon{color:var(--accent)}
+.comparing .build-open,.focused .build-open,.comparing .dock,.comparing .zoom-note,.tour.handled .zoom-note{display:none}
+.tour .zoom-note{top:auto;bottom:calc(4vh + 110px)}
+.model-credit{position:absolute;top:4vh;z-index:3;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;height:43px;white-space:nowrap;gap:5px;padding:0 17px;color:var(--ink);background:var(--nav);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);font-weight:600;font-size:14px}
+.model-credit span{border-right:1px solid #7292b468;padding-right:13px;margin-right:8px;color:var(--sub);font-size:.93em;font-weight:500;line-height:1.2}
+.model-credit .icon{width:16px;color:var(--accent)}
+.model-credit:hover{color:var(--accent)}
+.modelling #stage:before{
+ content:'';position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0);
+ background:linear-gradient(#d8ebff14 1px,transparent 1px),linear-gradient(90deg,#d8ebff14 1px,transparent 1px),
+ radial-gradient(circle at 50% 50%,#275e9e,#102f60 86%);
+ background-size:32px 32px,32px 32px,cover
+}
+.seam{
+ z-index:2;position:absolute;left:var(--cut);top:0;bottom:0;width:46px;transform:translateX(-50%);
+ display:grid;place-items:center;cursor:ew-resize;touch-action:none;user-select:none
+}
+.seam:before{content:'';position:absolute;inset:0 auto;width:2px;background:#fff;box-shadow:0 0 9px #0c296f7d}
+.seam span{position:relative;width:42px;height:42px;text-align:center;background:white;color:#173362;border-radius:50%;font:600 27px/38px Outfit,sans-serif;box-shadow:0 3px 14px #061d4d4d}
+.seam:hover span,.seam:active span{color:#1467fa}
+.build-tools{bottom:calc(4vh + env(safe-area-inset-bottom));display:flex;align-items:center;padding:8px 9px 8px 19px;gap:14px;border-radius:40px;font-size:14px;font-weight:600}
+.build-tools button{height:42px;padding:0 5px}
+.build-tools .pill{font-size:14px;padding:0 18px;gap:6px}
+.build-tools input{width:clamp(105px,22vw,330px);height:38px;cursor:ew-resize;accent-color:#2068ff;margin:0;touch-action:none;appearance:none;background:transparent;border-radius:22px;outline-offset:1px}
+.build-tools input:focus-visible{outline-width:2px}
+.build-tools input::-webkit-slider-runnable-track{border-radius:3px;height:5px;background:linear-gradient(90deg,#397efc var(--cut),#829fc35c var(--cut))}
+.build-tools input::-webkit-slider-thumb{appearance:none;border-radius:50%;height:19px;width:19px;background:#2269fa;border:3px solid #fff;margin-top:-7px;box-shadow:0 2px 7px #0d3f9759}
+.build-tools input::-moz-range-track{border-radius:3px;height:5px;background:#829fc35c}
+.build-tools input::-moz-range-progress{background:#397efc}
+.build-tools input::-moz-range-thumb{background:#2269fa;border:3px solid white;border-radius:50%}
+.build-tools button:not(.pill):hover{color:var(--accent)}
+@media(max-width:900px){
+ .build-open{top:auto;bottom:calc(108px + env(safe-area-inset-bottom));height:39px;font-size:13px}
+ .build-tools{bottom:calc(3vh + env(safe-area-inset-bottom));padding:5px 6px 5px 10px;gap:4px;font-size:13px}
+ .build-tools .pill{padding:0 11px;font-size:12px;gap:4px;height:37px}
+ .build-tools input{width:clamp(66px,100vw - 242px,230px)}
+ .build-tools button{height:40px}
+ .model-credit{top:max(83px,13dvh);height:37px;padding:0 14px;font-size:12px}
+ .tour .zoom-note{display:none}
+}
+@media(max-height:570px) and (orientation:landscape){
+ .model-credit{top:11px;padding-inline:12px;height:35px;font-size:12px}
+ .model-credit span,.tour .zoom-note{display:none}
+ .build-open{top:11px;bottom:auto;height:36px;padding:0 13px}
+ .build-tools{bottom:6px;padding-block:3px}
+ .build-tools button,.build-tools .pill{height:33px}
+}

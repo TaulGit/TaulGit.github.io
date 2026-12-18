@@ -37,6 +37,12 @@ npm run build
 
 字体 Outfit、Lucide 图标、Three.js 的许可文件位于 `assets/sky/`。天空背景由图像生成工具制作，浮岛、武汉和信箱均来自本站的三维模型。
 
+## 关于我与建模对比
+
+[关于我](https://taul-git-github-io.vercel.app/#about)的主头像和小证件照可分别打开，背景图独立于头像。点正文中的「这座浮岛」或探索界面的「建模对比」，进入[浮岛白模与成品对比](https://taul-git-github-io.vercel.app/#island-build)。拖动分界线、操作底部滑块或点击两端可切换显示范围。点上方的面数可以打开建模源码。
+
+白模与成品使用同一台相机和同一份几何体。`src/scene.js` 在着色器中按屏幕位置切换材质，白模侧隐藏屏幕特效、水流和灯泡。显示的三角面数直接读取静态主体的索引数量，不含独立运动物体。
+
 ## 作品放映室与数据来源
 
 - `#routeai` 用 `src/wuhan.js` 搭建三个微缩景点，`src/postcard.js` 控制视角、步行角色与游船。`npm run build` 同时生成武汉模型的环境光遮蔽文件 `assets/studio/wuhan.bin`。步行与费用沿用项目的武汉离线样例，模型没有地图比例尺。

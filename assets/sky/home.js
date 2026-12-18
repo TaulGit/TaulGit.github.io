@@ -224,7 +224,50 @@ function setHover(name,x,y){
   canvas.classList.toggle('over',!!hover);
   if(hover){hint.style.left=clamp(x,66,stage.clientWidth-66)+'px';hint.style.top=y+'px'}
 }
+const build=$('.build-view'),split=$('input',build),seam=$('.seam',build);
+let comparing=false,loadOnDemand;
+function compareAt(value){
+  const percent=Math.round(clamp(value,0,100));
+  split.value=percent;
+  seam.hidden=(percent===0||percent===100)&&!seam.matches(':active');
+  split.setAttribute('aria-valuetext','白模 '+percent+'%，成品 '+(100-percent)+'%');
+  $('.hero').style.setProperty('--cut',percent+'%');
+  world.state.split=comparing?percent/100:0;world.invalidate();
+}
+function showBuild(on){
+  comparing=on;
+  build.hidden=!on;
+  tour.classList.toggle('comparing',on);
+  $('.hero').classList.toggle('modelling',on);
+  if(on)$('.model-credit span',build).textContent='主体 '+world.triangles.toLocaleString('en-US')+' 个三角面';
+  compareAt(on?46:0);
+}
+split.oninput=()=>compareAt(+split.value);
+for(const b of all('[data-split]'))b.onclick=()=>compareAt(+b.dataset.split);
+$('.done-build').onclick=()=>{enter('');$('#wide').focus({preventScroll:true})};
+function slide(e){
+  const box=stage.getBoundingClientRect();
+  compareAt(100*(e.clientX-box.left)/box.width);
+}
+seam.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  seam.setPointerCapture(e.pointerId);slide(e);
+};
+seam.onpointermove=e=>{if(seam.hasPointerCapture(e.pointerId))slide(e)};
+seam.onlostpointercapture=()=>{if(comparing)compareAt(+split.value)};
+for(const link of all('[data-model]'))link.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+  e.preventDefault();
+  if(body.classList.contains('static')){$('#top').scrollIntoView();return}
+  if(world)enter('build',false,link.matches('a'));
+  else{
+    if(location.hash!=='#island-build')history.pushState({island:true,profile:true},'','#island-build');
+    notify('正在载入浮岛…');loadOnDemand?.();
+  }
+};
 function focusOn(key=''){
+  showBuild(key==='build');
+  if(comparing)key='';
   stopPocket?.();stopPocket=null;
   const scene=scenes[key];
   spot=key;
@@ -275,11 +318,11 @@ function focusOn(key=''){
   };
   chime([523,659,740,880,587,784][Object.keys(scenes).indexOf(key)]);
 }
-function enter(key,fromHistory=false) {
+function enter(key,fromHistory=false,profile=false) {
   if(!world)return;
   if(!fromHistory) {
     const hash='#island'+(key?'-'+key:'');
-    if(!entered)history.pushState({island:true},'',hash);
+    if(!entered)history.pushState({island:true,profile},'',hash);
     else history.replaceState(history.state,'',hash);
   }
   if(!entered) {
@@ -291,10 +334,16 @@ function enter(key,fromHistory=false) {
     world.resize();
     $('#exit').focus({preventScroll:true});
   }
+  $('#exit').lastChild.textContent=history.state?.profile?'返回介绍':'返回主页';
   focusOn(key);
+  if(comparing){
+    notify('');
+    if(!fromHistory)split.focus({preventScroll:true});
+  }
 }
 function exit() {
   if(!entered)return;
+  showBuild(false);
   stopPocket?.();stopPocket=null;
   entered=false;pinch=null;pointer=null;fingers.clear();canvas.classList.remove('held');
   body.classList.remove('immersed','focused');
@@ -317,8 +366,8 @@ function leaveTour(){
 }
 function syncTour() {
   if(!world)return;
-  const match=location.hash.match(/^#island(?:-(pc|game|fan|mail|camp|pet))?$/);
-  if(entered&&((match&&match[1]===spot)||(history.state?.gallery==='atlas'&&spot==='fan')))return;
+  const match=location.hash.match(/^#island(?:-(pc|game|fan|mail|camp|pet|build))?$/);
+  if(entered&&((match&&(match[1]||'')===(comparing?'build':spot))||(history.state?.gallery==='atlas'&&spot==='fan')))return;
   if(match) enter(match[1]||'',true);
   else if(entered) exit();
 }
@@ -421,7 +470,7 @@ function bindWorld(signal) {
       world.invalidate();
     }else if(e.pointerType!=='touch'&&e.timeStamp-hoverTime>47){
       const [x,y]=local(e);hoverTime=e.timeStamp;
-      setHover(world.hit(x,y),x,y);
+      if(!comparing)setHover(world.hit(x,y),x,y);
       world.invalidate();
     }
   };
@@ -430,7 +479,7 @@ function bindWorld(signal) {
     if(fingers.size<2)pinch=null;
     if(!pointer||e.pointerId!==pointer.id)return;
     const tapped=e.type==='pointerup'&&!pointer.moved&&Math.hypot(e.clientX-pointer.downX,e.clientY-pointer.downY)<8;
-    const key=tapped?world.hit(...local(e)):'';
+    const key=tapped&&!comparing?world.hit(...local(e)):'';
     if(e.type!=='pointerup'){
       if(!entered){goal.yaw=pointer.initialYaw;goal.pitch=pointer.initialPitch}
       velocity=0;
@@ -481,7 +530,7 @@ document.addEventListener('keydown',e=>{
     else if(stage.classList.contains('turned'))reset();
   }
   if(entered&&e.key==='Tab'){
-    const items=[canvas,...all('a,button:not(:disabled)',tour)].filter(el=>el.offsetWidth);
+    const items=[canvas,...all('a,input,button:not(:disabled)',tour)].filter(el=>el.offsetWidth);
     if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}
     if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}
   }
@@ -489,7 +538,7 @@ document.addEventListener('keydown',e=>{
 function staticView(){
   if(entered)exit();
   islandSession?.abort();
-  const destinations={pc:'portfolio',game:'games',fan:'publications',mail:'contact',camp:'about',pet:'about'};
+  const destinations={build:'top',pc:'portfolio',game:'games',fan:'publications',mail:'contact',camp:'about',pet:'about'};
   const destination=destinations[location.hash.slice(8)];
   if(destination){measureSections();$('#'+destination).scrollIntoView()}
   body.classList.remove('interactive');stage.classList.remove('ready','turned');
@@ -540,6 +589,7 @@ if(root.classList.contains('off-island')&&'IntersectionObserver' in window){
   function onHash(){
     if(/^#(?:island(?:-.*)?|top|main-content)$/.test(location.hash))start();
   }
+  loadOnDemand=start;
   window.addEventListener('hashchange',onHash);
   window.addEventListener('pageshow',()=>{
     if(!started)observer.observe(stage);

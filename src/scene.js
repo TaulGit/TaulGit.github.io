@@ -33,11 +33,19 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
   reset();
   const material=new T.MeshPhongMaterial({vertexColors:true,shininess:19,specular:0x1a1c22});
   const mist={value:new T.Color(0xb2ddff)};
+  // One mesh, one draw. Compare a neutral modelling material with the finished island.
+  const cut={value:0};
   material.onBeforeCompile=shader=>{
-    shader.uniforms.mist=mist;
+    shader.uniforms.mist=mist;shader.uniforms.uCut=cut;
     shader.vertexShader='varying float height;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',
       '#include <worldpos_vertex>\n height=(modelMatrix*vec4(transformed,1.)).y;');
-    shader.fragmentShader='varying float height; uniform vec3 mist;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',
+    shader.fragmentShader='varying float height; uniform vec3 mist; uniform float uCut;\n'+shader.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        if(gl_FragCoord.x<uCut){
+          float tone=sqrt(max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b));
+          diffuseColor.rgb=vec3(.57,.65,.76)*(.69+.31*tone);
+        }`)
+      .replace('#include <opaque_fragment>',
       'outgoingLight=mix(outgoingLight,mist,.174*(1.-smoothstep(-4.35,-.64,height)));\n#include <opaque_fragment>');
   };
   const solid=new T.Mesh(geometry,material);
@@ -50,6 +58,14 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
   root.add(rotor);
   const paint=terminal(root,anchors.pc),flow=waterfall(root),illuminate=lights(root);
   const reel=handheldScreen(root,anchors.game);
+  // Screen graphics, water and lamps only exist on the finished side of the cut.
+  root.traverse(item=>{
+    if(!item.isMesh||item.material===material)return;
+    item.material.onBeforeCompile=shader=>{
+      shader.uniforms.uCut=cut;
+      shader.fragmentShader='uniform float uCut;\n'+shader.fragmentShader.replace(/void main\s*\(\s*\)\s*\{/,m=>m+' if(gl_FragCoord.x<uCut) discard;');
+    };
+  });
   const air=new T.Mesh(merge(balloon()),material);
   air.scale.setScalar(.392);
   scene.add(air);
@@ -158,6 +174,7 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
     air.rotation.set(-.14*sin(t*.51),t*.106,.092*sin(t*.63));
     root.position.y=.063*sin(t*.815);
     paint(t,state.x,state.y,state.mood,state.display);reel(state.cartridge);flow(t,f);illuminate(t,f);
+    cut.value=(state.split||0)*canvas.width;
     renderer.render(scene,camera);
     if(!stage.classList.contains('ready')){ready=true;stage.classList.add('ready')}
     if(!isStill&&!animId)animId=requestAnimationFrame(draw);
@@ -170,6 +187,7 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
   const ray=new T.Raycaster();
   return {
     state, anchors:anchors3D, resize:setSize, invalidate:request,
+    triangles:geometry.index.count/3,
     project(id) {
       const p=anchors3D[id].clone().add(root.position).project(camera);
       return [(1+p.x)*W/2,(1-p.y)*H/2,p.z];
