@@ -7,7 +7,7 @@
 .atlas-links>a svg{vertical-align:middle}
 .open-study{display:inline-flex;align-items:center;gap:7px;font-weight:580;font-size:.92rem;line-height:1.4;color:var(--accent);min-height:41px}
 .open-study .icon,.study-footer .icon,.atlas-links>a .icon{width:1.1em;height:1.1em;transition:transform .35s cubic-bezier(.25,1,.2,1)}
-.atlas .open-study{background:#e5f5ff;color:#173967;border-radius:60px;padding:10px 18px}
+.atlas .open-study{color:#dcf1ff}
 .open-study:hover .icon,.study-footer a:hover .icon,.atlas-links>a:hover .icon{transform:translate(2px,-2px)}
 .paper-shelf,.research-projects{display:grid;gap:clamp(16px,1.7vw,26px)}
 .paper-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}

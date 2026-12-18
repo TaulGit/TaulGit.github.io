@@ -8,6 +8,8 @@
   --shadow:0 9px 32px #164a9221,0 1px 3px #17345609;
   color-scheme:light;scroll-padding-top:calc(var(--header) + 20px);scroll-behavior:smooth;
 }
+:root.landing{scroll-behavior:auto}
+.off-island .sky,.off-island .poster{display:none}
 :root[data-theme=dark] {
   --ink:#f4f8ff;--sub:#bbcee9;--accent:#8cc5ff;--btn:#3878fa;--onbtn:white;--orange:#ff9c51;
   --paper:#0b1527;--surface:#122039;--line:#2c3c56;--soft:#1e3453;--nav:#0d1931ed;
@@ -284,7 +286,7 @@ html:has(dialog[open]),html:has(.immersed){overflow:hidden}
 
   .immersed .hero{--size:min(108vw,90svh);--cy:48%}
   .immersed.focused .hero{--size:min(103vw,53dvh);--cx:50%;--cy:33%}
-  .tour-card{top:auto;bottom:calc(95px + 1.5dvh);left:50%;transform:translateX(-50%);width:min(90%,460px);padding:20px 24px;border-radius:23px;max-height:31dvh}
+  .tour-card{top:auto;bottom:calc(95px + 1.5dvh + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(90%,460px);padding:20px 24px;border-radius:23px;max-height:31dvh}
   .tour-card .eyebrow{font-size:.68rem;margin-bottom:6px}
   .tour-card h2{font-size:1.38rem}
   .tour-card p:not(.eyebrow){margin:7px 0 8px;font-size:.9rem;line-height:1.69}
@@ -362,7 +364,7 @@ html:has(dialog[open]),html:has(.immersed){overflow:hidden}
 }
 @media(max-height:760px) and (max-width:700px){
   .hero{height:max(660px,100svh);--size:min(105vw,54svh);--cy:65.5%}
-  .tour-card{bottom:87px;max-height:33dvh}
+  .tour-card{bottom:calc(88px + 1.5dvh + env(safe-area-inset-bottom));max-height:33dvh}
   .immersed.focused .hero{--cy:31%;--size:min(102vw,46dvh)}
 }
 @media(max-height:570px) and (orientation:landscape){
@@ -557,4 +559,30 @@ body:not(.interactive) #world{visibility:hidden}
  .view .round,.tour-top .round{width:35px;height:35px}
  .view #expand{width:auto;padding-inline:12px;font-size:12px}
  .tour-top .pill{height:35px}
+}
+
+/* Physical controls are mirrored in the accessible tour panel. */
+.tour-card .enter-graph{margin:0 15px 4px 0;gap:7px}
+.cart-pad{display:flex;align-items:center;gap:10px}
+.cart-pad[hidden]{display:none}
+.cart-pad .round{background:var(--surface);border:1px solid var(--line);width:43px;height:43px;flex-shrink:0}
+.cart-pad .round:hover{color:var(--accent);background:var(--soft)}
+.cart-pad .view-game{gap:7px;flex:1;max-width:171px;padding:0 10px;white-space:nowrap}
+.cart-next .icon{rotate:180deg}
+.tour-card .shelf-links{display:flex;align-items:center;gap:clamp(12px,1.35vw,25px);margin-top:17px}
+.tour-card .shelf-links .text-link{font-size:.87rem;gap:3px;white-space:nowrap;margin:0;padding-block:5px}
+.tour-card .shelf-links .icon{width:1em;height:1em}
+@media(max-width:1150px),(max-height:690px){
+ .cart-pad{gap:8px}
+ .cart-pad .view-game,.cart-pad .round,.tour-card .enter-graph{height:39px;font-size:.833rem}
+ .cart-pad .round{width:39px}
+ .tour-card .shelf-links{margin-top:8px}
+ .tour-card .shelf-links .text-link{font-size:.78rem}
+}
+@media(max-height:610px),(max-width:360px){
+ .tour-card .game-number{display:none}
+ .cart-pad .view-game,.cart-pad .round,.tour-card .enter-graph{height:35px;font-size:.781rem}
+ .cart-pad .round{width:35px}
+ .tour-card .shelf-links{margin-top:4px}
+ .tour-card .shelf-links .text-link{font-size:.74rem}
 }

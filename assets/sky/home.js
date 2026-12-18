@@ -19,7 +19,7 @@ function paintTheme() {
   const night=root.dataset.theme==='dark';
   for(const el of [$('#theme'),$('#light')]) label(el,night?'切换至白天':'切换至夜晚');
   if(night)body.classList.add('has-night');
-  if(!worldReady()){
+  if(!worldReady()&&!root.classList.contains('off-island')){
     const base=night?'assets/sky/moon':'assets/sky/island';
     $('.poster source').srcset=base+'-small.webp';
     $('.poster img').src=base+'.webp';
@@ -157,18 +157,18 @@ const scenes={
   pc:{name:'AI 作品集',en:'01 / Desktop',yaw:-.34,pitch:.18,zoom:2.29,target:[-.38,2.43,.42],
     text:'规划一次旅行，或把剧本做成漫剧。',
     links:[['RouteAI 回放','portfolio/routeai.html#recording'],['Doopoo','#doopoo']]},
-  game:{name:'游戏放映厅',en:'02 / Arcade',yaw:.43,pitch:.26,zoom:3.12,target:[-2.83,1,.88],
+  game:{name:'游戏放映厅',en:'02 / Arcade',yaw:.443,pitch:.25,zoom:4.65,target:[-3.023,1.031,.82],
     text:'从《界线》开始，看看我做的四款游戏。',
     links:[['实机放映厅','#games'],['去星匣试玩','https://game.virtualoverapp.com/user/46900']]},
   fan:{name:'学术成果',en:'03 / Research',yaw:.64,pitch:.18,zoom:2.05,target:[2.56,3.31,-1.7],
-    text:'从实体识别到旅游知识图谱。',links:[['阅读研究记录','#publications']]},
+    text:'转动微缩景区，找找它们的共同点。',links:[['学术成果','#publications']]},
   mail:{name:'联系我',en:'04 / Mailbox',yaw:-.19,pitch:.18,zoom:3.08,target:[2.77,1.03,1.73]},
   camp:{name:'关于我',en:'05 / Campsite',yaw:2.99,pitch:.22,zoom:2.56,target:[-.51,.91,-2.42],
     text:'廖望，福州大学本科，杭州电子科技大学硕士在读。',links:[['关于我','#about'],['实习经历','#experience']]},
   pet:{name:'橘猫的午休',en:'06 / Cat nap',yaw:-.18,pitch:.188,zoom:3.69,target:[-.15,4.19,.41],
     text:'嘘，小家伙正趴在显示器上睡觉。'}
 };
-let recording,productImage,advanceScreen;
+let recording,productImage,advanceScreen,stopPocket;
 let world,entered=false,spot='',prior,pointer=null,velocity=0,hover='',hoverTime=0;
 const goal={yaw:0,pitch:.366,zoom:.956,target:[0,1.013,0]};
 const fingers=new Map();
@@ -205,6 +205,7 @@ function setHover(name,x,y){
   if(hover){hint.style.left=clamp(x,66,stage.clientWidth-66)+'px';hint.style.top=y+'px'}
 }
 function focusOn(key=''){
+  stopPocket?.();stopPocket=null;
   const scene=scenes[key];
   spot=key;
   advanceScreen=null;world.state.display=null;
@@ -218,6 +219,27 @@ function focusOn(key=''){
   let content=key==='mail'?$('.contact-list',dialog).outerHTML:`<p>${scene.text}</p>${actions||''}`;
   if(key==='pet')content+=`<button class="pill primary" id="pet">${icon('Heart')}摸摸猫</button>`;
   panel.innerHTML=`<div class="entry"><p class="eyebrow">${scene.en}</p><h2>${scene.name}</h2>${content}</div>`;
+  const entry=$('.entry',panel);
+  if(key==='fan'){
+    const link=$('a',entry);
+    link.insertAdjacentHTML('beforebegin','<button type="button" class="pill primary enter-graph" data-wander aria-haspopup="dialog">'+icon('Rotate3d')+' 3D 漫游</button>');
+  }
+  if(key==='game'){
+    entry.innerHTML=`<p class="eyebrow game-number">02 / Arcade</p>
+      <h2 class="game-name">界线</h2>
+      <p class="game-line">点按掌机，切换游戏。</p>
+      <div class="cart-pad">
+        <button type="button" class="cart-prev round" aria-label="上一款游戏">${icon('ArrowLeft')}</button>
+        <button type="button" class="view-game pill primary">${icon('Play')} 放大录像</button>
+        <button type="button" class="cart-next round" aria-label="下一款游戏">${icon('ArrowLeft')}</button>
+      </div>
+      <div class="shelf-links"><a class="text-link" href="#games">放映厅 ${icon('ArrowUpRight')}</a>
+      <a class="text-link film-source" target="_blank" rel="noopener noreferrer" href="https://github.com/TaulGit/boundary-game">源码 ${icon('ArrowUpRight')}</a>
+      <a class="text-link" target="_blank" rel="noopener noreferrer" href="https://game.virtualoverapp.com/user/46900">试玩 ${icon('ArrowUpRight')}</a></div>`;
+    import('../studio/pocket.js').then(({pocket})=>{
+      if(entry.isConnected&&spot==='game')stopPocket=pocket(entry,world,chime);
+    }).catch(()=>{if(entry.isConnected){$('.cart-pad',entry).hidden=true;$('.game-line',entry).textContent='打开放映厅，观看四款游戏的实录。'}});
+  }
   panel.scrollTop=0;
   for(const a of all('a[href^="#"]',panel))a.onclick=e=>{
     if(e.metaKey||e.ctrlKey)return;
@@ -253,6 +275,7 @@ function enter(key,fromHistory=false) {
 }
 function exit() {
   if(!entered)return;
+  stopPocket?.();stopPocket=null;
   entered=false;pinch=null;pointer=null;fingers.clear();canvas.classList.remove('held');
   body.classList.remove('immersed','focused');
   $('.reading').inert=false;header.inert=false;
@@ -275,6 +298,7 @@ function leaveTour(){
 function syncTour() {
   if(!world)return;
   const match=location.hash.match(/^#island(?:-(pc|game|fan|mail|camp|pet))?$/);
+  if(entered&&((match&&match[1]===spot)||(history.state?.gallery==='atlas'&&spot==='fan')))return;
   if(match) enter(match[1]||'',true);
   else if(entered) exit();
 }
@@ -386,6 +410,7 @@ function bindWorld() {
     }else if(e.timeStamp-pointer.time>84)velocity=0;
     release();world.invalidate();
     if(key==='pc'&&spot==='pc'){advanceScreen?.();return}
+    if(key==='game'&&spot==='game'){$('.cart-next',panel)?.click();return}
     if(key==='pet'&&spot==='pet'){$('#pet')?.click();return}
     if(key)enter(key);
   };
@@ -445,19 +470,46 @@ function staticView(){
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();staticView()});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
-try {
-  const sceneModule=import('./scene.js');
-  const prepared=prepare();
-  // The poster and ordinary anchor links stay usable if WebGL is absent.
-  prepared.catch(()=>{});
-  await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
-  const {mount}=await sceneModule;
-  world=await mount(stage,canvas,frame,prepared);
-  bindWorld();body.classList.add('interactive');syncTour();
-} catch (error) {
-  console.warn('3D unavailable. Showing the illustrated home page.',error);
-  staticView();
+async function startIsland(){
+  if(root.classList.contains('off-island')){
+    root.classList.remove('off-island');
+    paintTheme();
+  }
+  try {
+    if(!('WebGL2RenderingContext' in window))return staticView();
+    const sceneModule=import('./scene.js');
+    const prepared=prepare();
+    // The poster and ordinary anchor links stay usable if WebGL is absent.
+    prepared.catch(()=>{});
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    const {mount}=await sceneModule;
+    world=await mount(stage,canvas,frame,prepared);
+    bindWorld();body.classList.add('interactive');syncTour();
+  } catch (error) {
+    console.warn('3D unavailable. Showing the illustrated home page.',error);
+    staticView();
+  }
 }
+if(root.classList.contains('off-island')&&'IntersectionObserver' in window){
+  // Avoid a transient intersection before the browser restores the anchor.
+  let started=false;
+  const observer=new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting)start();
+  },{rootMargin:'450px 0px'});
+  function start(){
+    if(started)return;
+    started=true;observer.disconnect();
+    window.removeEventListener('hashchange',onHash);
+    startIsland();
+  }
+  function onHash(){
+    if(/^#(?:island(?:-.*)?|top|main-content)$/.test(location.hash))start();
+  }
+  window.addEventListener('hashchange',onHash);
+  window.addEventListener('pageshow',()=>{
+    if(!started)observer.observe(stage);
+  },{once:true});
+}else startIsland();
 
 
 // The CRT is a second, spatial interface to the existing project evidence.

@@ -48,14 +48,26 @@ npm run build
 - `#skills` 的 4 个键帽、奖杯、学士帽和爱心由 `src/reel/collection.js` 建模。离线渲染为透明 WebP，页面仅需播放 CSS 动画。
 - `assets/studio/studio.js` 管理可见性、交互演示和播放状态。页面尊重系统的减少动态效果设置。视频在访客滚动到附近或主动播放时才载入。首页短片只在主动播放时请求。
 
+[浮岛掌机](https://taul-git-github-io.vercel.app/#island-game)将上述四段录像投到三维屏幕。点掌机或按切换按钮换片，可以放大播放，也可以前往源码和试玩页。切走后会释放视频。直接打开下方章节时，浮岛和屏幕录像不会抢先加载。
+
 ## 论文图解与研究项目
 
 [学术成果](https://taul-git-github-io.vercel.app/#publications)和[研究项目](https://taul-git-github-io.vercel.app/#projects)共用 `assets/research/` 下的图解阅读器。点开图解才加载原图。可用左右方向键或在图片上左右滑动切换，点图放大，拖动查看局部，再点一次或按 Esc 还原。右上角可复制当前页面的图解链接，示例见[实验对比](https://taul-git-github-io.vercel.app/#study-milct-1-2)和[消费画像](https://taul-git-github-io.vercel.app/#study-food-3)。
 
-- 景区图谱取自本科项目中的三处景区，每处展示四条关系，地名用简称，类别省略编码。北京、山东、福建的查询图和关联路径来自知识图谱研究过程。背景散点仅作装饰。
+- 景区图谱提供三个微缩场景入口。北京、山东、福建的查询图和关联路径来自本科知识图谱研究过程。背景散点仅作装饰。
 - SynRA-NER 的动画只说明方法。在投论文的完整稿件和评测结果未公开。[MiLCT](https://doi.org/10.1145/3696500.3696562) 提供图 1、图 3、图 4 和表 4 的总体结果，差值以完整模型为基准，单位为百分点。
 - 图书馆项目按[武汉大学发布的 2025 年报告](https://rccse.whu.edu.cn/info/1061/2471.htm)展示覆盖范围，支持查看五个评价维度。预制菜项目选用《预制菜数智云平台 V1.0》设计说明书中的四幅看板截图。
 - `src/reel/research.js` 用 Three.js 创建图书馆和便当盒模型。预渲染的透明 WebP 配合 CSS 动画，不占用额外的实时 WebGL 场景。
+
+## 景区图谱漫游
+
+从[西湖](https://taul-git-github-io.vercel.app/#atlas-xihu-BBA)沿「游憩湖区」去千岛湖，或从[三坊七巷](https://taul-git-github-io.vercel.app/#atlas-lanes-EBA)沿「特色街区」去乌镇。点击关系即可筛选，分享链接会保留景区和当前关系。拖动旋转，双指或滚轮缩放，也可用键盘方向键和加减键。关闭时回到原来的阅读位置或浮岛。
+
+`assets/research/places.js` 从本科项目中选取 8 处景区、42 条关系，包括 8 条省份、8 条等级和 26 条类别。归类、等级沿用当时的项目数据。短名用于界面显示。打开漫游后按需加载三维模型，设备不支持 WebGL 2 时仍可通过静态预览探索关系。
+
+模型由 `src/sights.js` 中的几何体搭建，景物位置和比例经过艺术化处理。造型参考了[西湖](https://commons.wikimedia.org/wiki/File%3AWest_Lake%2C_Hangzhou_2025.jpg)、[三坊七巷](https://www.ccdi.gov.cn/yaowen/201709/t20170918_149579.html)、[鼓浪屿八卦楼](https://news.xmnn.cn/xmxw/202402/t20240207_126981.html)、[武夷山](https://www.forestry.gov.cn/c/www/lcdt/581151.jhtml)、[千岛湖](https://ywhz.hangzhou.com.cn/hssj/content/content_6219286.htm)、[永定土楼](https://tulou.com.cn/abouttulou.html)、[乌镇](https://www.ewuzhen.com/strategy/detail/201904037951888)和[天台山](https://www.ttsly.com.cn/ttgk.jhtml)的公开资料。
+
+在 `src` 安装下文的 Node 依赖及 Chrome 后，运行 `npm run sights` 重建模型包、环境光遮蔽数据和两种分辨率的预览图。可用 `npm run sights -- xihu lanes` 只重制指定场景。交互代码在 `assets/research/atlas.js` 和 `viewer.js`。
 
 ## 重制短片与静态预览
 

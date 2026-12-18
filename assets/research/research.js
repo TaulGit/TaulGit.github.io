@@ -1,3 +1,4 @@
+import {shareLink,viewRoute} from './share.js';
 // The catalog uses figures from the author's own research files. Images are loaded only on demand.
 const catalog={
   atlas:{
@@ -68,33 +69,13 @@ const one=(sel,root=reader)=>root.querySelector(sel);
 const stage=one('.study-stage');
 const close=one('.close-reader');
 const reset=one('.reset-study');
-const share=one('.share-study');
-const address=one('.study-address');
-let hintTimer;
-function clearShare(){
-  clearTimeout(hintTimer);
-  address.hidden=true;
-  one('span',share).textContent='';
-  one('use',share).setAttribute('href','#i-Copy');
-}
-share.onclick=async()=>{
-  const url=new URL(location.pathname,location.origin);
+const hash=()=>{
   const ablation=one('.score-options button[aria-pressed=true]');
   const model=ablation?Array.from(ablation.parentElement.children).indexOf(ablation):0;
-  url.hash='study-'+reader.dataset.paper+'-'+(selection+1)+(model?'-'+model:'');
-  clearShare();
-  try{
-    await navigator.clipboard.writeText(url.href);
-    one('use',share).setAttribute('href','#i-Check');
-    one('span',share).textContent='已复制图解链接';
-    hintTimer=setTimeout(clearShare,1800);
-  }catch{
-    address.value=url.href;
-    address.hidden=false;
-    address.focus();
-    address.select();
-  }
+  return 'study-'+reader.dataset.paper+'-'+(selection+1)+(model?'-'+model:'');
 };
+const route=viewRoute('study',hash);
+const clearShare=shareLink(one('.share-study'),one('.study-address'),hash);
 const icon=id=>'<svg aria-hidden="true" class="icon"><use href="#i-'+id+'"/></svg>';
 const template=document.querySelector('#study-links').content;
 let selection=0,change,abort,zoomed=false;
@@ -139,6 +120,7 @@ function compareModels(notes){
       const caption=index?'<span class="gain" title="相对完整模型变化 '+diff+' 个百分点">'+diff+'</span>':'';
       return '<div><b>'+metric.toFixed(2)+'%</b><small>'+name+caption+'</small></div>';
     }).join('');
+    route.sync();
     if(index)scores.insertAdjacentHTML('beforeend','<small class="comparison-note">与完整模型相比 · 变化单位为百分点</small>');
   }
   buttons.forEach((button,index)=>{button.onclick=()=>show(index)});
@@ -204,6 +186,7 @@ function openStudy(key,initial,model=0){
       one('.method-demo').innerHTML='<div class="method-step">'+sketches[selection]+'</div><small>方法示意 · 非实时推理</small>';
       notes.innerHTML='<b>'+second+'</b><span>'+last+'</span>';
     }else notes.textContent=second;
+    route.sync();
   };
   actions.forEach((button,i)=>{button.onclick=()=>change(i)});
   const scenicSpot=key==='atlas'&&document.querySelector('.places [aria-pressed=true]')?.textContent;
@@ -267,6 +250,7 @@ function openStudy(key,initial,model=0){
   reader.addEventListener('cancel',event=>{
     if(zoomed){event.preventDefault();zoom(false);photo.focus({preventScroll:true})}
   },options);
+  route.begin(document.querySelector('[data-study="'+key+'"]'));
   reader.showModal();
   reader.scrollTop=0;
 }
@@ -278,11 +262,8 @@ reader.addEventListener('click',event=>{if(event.target===reader)reader.close()}
 reader.addEventListener('close',()=>{
   if(reader.open)return;
   abort?.abort();stage.replaceChildren();clearShare();
-  if(location.hash.startsWith('#study-')){
-    const key=reader.dataset.paper;
-    const section=key==='atlas'?'publications':(key==='food'||key==='library')?'projects':'papers';
-    history.replaceState(history.state,'','#'+section);
-  }
+  const key=reader.dataset.paper;
+  route.finish(key==='atlas'?'publications':(key==='food'||key==='library')?'projects':'papers');
   zoomed=false;change=null;reader.classList.remove('enlarged');
 });
 

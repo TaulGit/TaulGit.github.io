@@ -60,6 +60,20 @@ for(const group of many('[data-switch]')){
     });
   });
 }
+// Keep native image fallback for script-free requests. Where a section is
+// opened directly, release its heavier images just before they enter view.
+if(document.documentElement.classList.contains('off-island')){
+  for(const media of many('img[data-near]')){
+    const unveil=()=>media.removeAttribute('data-near');
+    watch(media.parentElement,(near,observer)=>{
+      if(!near)return;
+      observer?.disconnect();
+      const modal=one('#reader[open],#atlas-room[open]');
+      if(modal)modal.addEventListener('close',unveil,{once:true});
+      else unveil();
+    },{rootMargin:'255px 0px'});
+  }
+}
 for(const media of many('[data-src],[data-poster]')){
   watch(media,(near,observer)=>{
     if(!near)return;
@@ -87,7 +101,7 @@ function wuhan(){
   pins.forEach((b,i)=>b.onclick=()=>choose(choice===i?-1:i));
   watch(el,async show=>{
     visible=show;
-    if(!world&&show&&!loading){
+    if(!world&&show&&!loading&&!navigator.connection?.saveData){
       loading=true;
       try{
         const {postcard}=await import('../sky/scene.js');
@@ -100,7 +114,7 @@ function wuhan(){
       }
     }
     refreshMap();
-  },{rootMargin:'110px 0px'});
+  },{threshold:.14});
   // Keep vertical swipes native, allow light orbiting on the miniature.
   let drag=null;
   canvas.addEventListener('pointerdown',e=>{
@@ -133,9 +147,9 @@ const films={
   note:{name:'出差中 · 随手记进展',about:'口述客户现场的进展，整理为待办和新机会。'},
   report:{name:'出差后 · 汇总出差报告',about:'汇总一周出差记录，生成可复查的出差报告。'},
   boundary:{name:'界线',repo:'boundary-game',about:one('.cinema-notes p').textContent},
-  lane:{name:'花灯里',repo:'huadeng-lane',about:'俯瞰街区，经营拉面店。切到第一人称，逛逛自己的街。'},
-  bead:{name:'拼豆魔法屋',repo:'BeadBound',about:'铺豆、熨烫，让 52 颗拼豆变成星星史莱姆。'},
-  archive:{name:'编号 007',repo:'archive-007-last-handover',about:'拼回报废单，在夜班档案室里找齐七处线索。'},
+  lane:{name:'花灯里',repo:'huadeng-lane',about:'开一家拉面店，切到第一人称逛街。'},
+  bead:{name:'拼豆魔法屋',repo:'BeadBound',about:'铺好 52 颗拼豆，烫出星星史莱姆。'},
+  archive:{name:'编号 007',repo:'archive-007-last-handover',about:'拼好报废单，找齐档案室的七处线索。'},
   taul:{name:'Taul · 作品短片',about:'云上工作室 · AI 应用与独立游戏'}
 };
 const base=new URL('./',import.meta.url);
@@ -291,47 +305,4 @@ function routing(){
   }
 }
 routing();
-
-// Small, literal samples. Display names are shortened, classification codes
-// dropped. The decorative background is separate from the four actual links.
-function graph(){
-  const samples=[
-    ['杭州西湖风景名胜区','浙江','5A','水域景观','游憩湖区'],
-    ['福州市三坊七巷历史文化街区景区','福建','5A','建筑与设施','文化活动场所'],
-    ['厦门市鼓浪屿旅游区','福建','5A','人文活动','人文景观综合体']
-  ];
-  const buttons=many('.places button'),graph=one('.network');
-  for(const [i,b] of buttons.entries())b.onclick=()=>{
-    const [name,...nodes]=samples[i],short=b.textContent;
-    toggle(buttons,i);
-    one('.sample').textContent=name+' · 选取 4 条关系';
-    one('#graph-title').textContent=name+'，位于'+nodes[0]+'，评级 '+nodes[1]+'，属于'+nodes.slice(2).join('和');
-    one('#node-name').textContent=short;
-    many('.branch .value').forEach((text,n)=>{
-      text.textContent=nodes[n];
-      text.style.fontSize=nodes[n].length>5?'13px':nodes[n].length>4?'16px':'';
-    });
-    graph.classList.remove('pop');graph.getBoundingClientRect();graph.classList.add('pop');
-  };
-  const field=one('.starmap');
-  field.setAttribute('aria-hidden','true');
-  let seed=341;
-  const random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
-  const make=(name,attrs)=>{
-    const node=document.createElementNS('http://www.w3.org/2000/svg',name);
-    for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
-    field.append(node);
-  };
-  const pts=[];
-  for(let i=0;i<79;i++){
-    const angle=random()*Math.PI*2;
-    const r=130+random()*181;
-    const x=Math.round(260+r*Math.cos(angle)),y=Math.round(166+r*.71*Math.sin(angle));
-    for(const p of pts)if(Math.hypot(x-p.x,y-p.y)<61)make('path',{d:'M'+x+' '+y+'L'+p.x+' '+p.y});
-    pts.push({x,y});
-    make('circle',{cx:x,cy:y,r:random()*2.5+.77});
-  }
-}
-watch(one('.atlas'),(near,observer)=>{
-  if(near){observer?.disconnect();graph()}
-},{rootMargin:'320px'});
+export {films,project,movie,poster};

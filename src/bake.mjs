@@ -3,13 +3,16 @@ import { pack } from './pack.mjs';
 // maps approximate the integral over a cosine-weighted hemisphere.
 import { makeModel } from './model.js';
 import { vec, tau, sin, cos } from './shapes.js';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 const city=process.argv.includes('--city');
-const {geometry}=city?(await import('./wuhan.js')).makeCity():makeModel();
+const sight=process.argv.find(s=>s.startsWith('--sight='))?.slice(8);
+const geometry=sight
+ ?(await import('./sights.js')).makeSight(sight,await import('./shapes.js'))
+ :(city?(await import('./wuhan.js')).makeCity():makeModel()).geometry;
 const {position,normal}=geometry.attributes;
 const count=position.count, indices=geometry.index.array;
 console.log(count, 'vertices,',indices.length/3,'triangles');
-const N=768, total=96;
+const N=768, total=96, density=sight?105:64;
 const x=new Float32Array(count), y=x.slice(),z=x.slice(), depth=new Float32Array(N*N);
 const visible=x.slice(), weight=x.slice();
 const p=vec(), n=vec();
@@ -20,8 +23,8 @@ for(let k=0;k<total;k++) {
   depth.fill(-1e4);
   for(let i=0;i<count;i++) {
     p.fromBufferAttribute(position,i);
-    x[i]=p.dot(r)*64+N/2;
-    y[i]=p.dot(u)*64+N/2;
+    x[i]=p.dot(r)*density+N/2;
+    y[i]=p.dot(u)*density+N/2;
     z[i]=p.dot(f);
   }
   for(let i=0;i<indices.length;i+=3) {
@@ -51,4 +54,5 @@ for(let k=0;k<total;k++) {
   }
 }
 const out=Uint8Array.from(visible,(v,i)=>Math.round(255*v/(weight[i]||1)));
-writeFileSync(city?'../assets/studio/wuhan.bin':'../assets/sky/light.bin',pack(out));
+if(sight)mkdirSync('../assets/research/places',{recursive:true});
+writeFileSync(sight?'../assets/research/places/'+sight+'.bin':city?'../assets/studio/wuhan.bin':'../assets/sky/light.bin',pack(out));

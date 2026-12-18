@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "build": "node bake.mjs && node bake.mjs --city && node build.mjs",
-    "bundle": "node build.mjs"
+    "bundle": "node build.mjs",
+    "sights": "node bake-sights.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

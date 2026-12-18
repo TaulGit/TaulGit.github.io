@@ -135,3 +135,45 @@ export function lights(root) {
     beacon.intensity=night*3.59;
   };
 }
+
+// Reuse a single small texture across the handheld's four real recordings.
+// The mountain underneath remains part of the original scene outside the tour.
+export function handheldScreen(root,anchor){
+  let screen,map,ctx,previous,frame;
+  return function update(source){
+    if(!source){
+      if(screen)screen.visible=false;
+      previous=null;
+      return;
+    }
+    if(!screen){
+      const canvas=document.createElement('canvas');
+      canvas.width=540;canvas.height=448;
+      ctx=canvas.getContext('2d',{alpha:false});
+      map=new T.CanvasTexture(canvas);
+      map.colorSpace=T.SRGBColorSpace;
+      map.generateMipmaps=false;
+      map.minFilter=T.LinearFilter;
+      screen=new T.Mesh(new T.PlaneGeometry(.773,.638),new T.MeshBasicMaterial({map}));
+      screen.position.set(0,.249,.334);screen.applyMatrix4(anchor);root.add(screen);
+    }
+    const v=source.video;
+    const use=v.readyState>=2&&v.currentSrc===source.url;
+    const tick=use?Math.floor(v.currentTime*24):source.poster.naturalWidth?-1:-2;
+    if(previous===source&&tick===frame)return;
+    previous=source;frame=tick;screen.visible=true;
+    ctx.fillStyle='#091831';ctx.fillRect(0,0,540,448);
+    const image=use?v:source.poster;
+    if(tick!==-2)ctx.drawImage(image,0,64,540,304);
+    ctx.fillStyle='#7cffdb';
+    ctx.beginPath();ctx.arc(32,31,10,0,Math.PI*2);ctx.fill();
+    ctx.textAlign='left';ctx.font='700 30px monospace';ctx.fillText('TAUL',57,42);
+    ctx.fillStyle='#ade8ff';ctx.textAlign='right';ctx.fillText('0'+(source.index+1)+' / 04',520,42);
+    ctx.fillStyle='#fff';ctx.textAlign='center';
+    ctx.font='bold 44px "Microsoft YaHei",sans-serif';ctx.fillText(source.title,270,425);
+    if(use&&v.duration){
+      ctx.fillStyle='#66ffe5';ctx.fillRect(0,368,540*v.currentTime/v.duration,6);
+    }
+    map.needsUpdate=true;
+  };
+}

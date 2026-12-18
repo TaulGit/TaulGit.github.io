@@ -3,7 +3,7 @@ import { load } from './load.js';
 import { sin,cos,reset,group,vec,merge,gem,rand,clean } from './shapes.js';
 import { balloon,blades } from './props.js';
 import { outcrop } from './terrain.js';
-import { terminal,waterfall,lights } from './animation.js';
+import { terminal,waterfall,lights,handheldScreen } from './animation.js';
 
 export async function mount(stage,canvas,onFrame=()=>{},prepared) {
   const ctx=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
@@ -48,6 +48,7 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared) {
   rotor.rotation.reorder('YXZ');
   root.add(rotor);
   const paint=terminal(root,anchors.pc),flow=waterfall(root),illuminate=lights(root);
+  const reel=handheldScreen(root,anchors.game);
   const air=new T.Mesh(merge(balloon()),material);
   air.scale.setScalar(.392);
   scene.add(air);
@@ -79,9 +80,18 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared) {
 
   const still=()=>!state.active||stage.dataset.freeze==='yes';
   let quality=1,slow=0,animId=0;
+  // The atlas owns a second context. Don't render the island under any modal.
+  let covered=!!document.querySelector('dialog[open]');
+  const coverObserver=new MutationObserver(()=>{
+    covered=!!document.querySelector('dialog[open]');
+    if(!covered){last=performance.now();request()}
+  });
+  for(const modal of document.querySelectorAll('dialog')){
+    coverObserver.observe(modal,{attributes:true,attributeFilter:['open']});
+  }
   function request(){
     dirty=true;
-    if(ready&&!animId&&view&&!document.hidden)animId=requestAnimationFrame(draw);
+    if(ready&&!animId&&view&&!covered&&!document.hidden)animId=requestAnimationFrame(draw);
   }
   const setSize=()=>{
     W=stage.clientWidth; H=stage.clientHeight;
@@ -100,7 +110,7 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared) {
   const mix=(c,a,b,f)=>c.set(a).lerp(color.set(b),f);
   function draw(now) {
     animId=0;
-    if(!view||!W||!H||document.hidden)return;
+    if(!view||!W||!H||covered||document.hidden)return;
     const dt=Math.max(0,Math.min(.084,(now-last)/1000));
     if(!dirty&&dt<1/(mobile?38:68)){animId=requestAnimationFrame(draw);return}
     if(ready&&elapsed>1&&mobile&&quality>.72&&!still()){
@@ -138,14 +148,14 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared) {
     air.position.set(-4.397+.258*sin(t*.3),2.93+.167*sin(t*.69),-2.97).applyAxisAngle(vec(0,1,0),a);
     air.rotation.set(-.14*sin(t*.51),t*.106,.092*sin(t*.63));
     root.position.y=.063*sin(t*.815);
-    paint(t,state.x,state.y,state.mood,state.display);flow(t,f);illuminate(t,f);
+    paint(t,state.x,state.y,state.mood,state.display);reel(state.cartridge);flow(t,f);illuminate(t,f);
     renderer.render(scene,camera);
     if(!stage.classList.contains('ready')){ready=true;stage.classList.add('ready')}
     if(!isStill&&!animId)animId=requestAnimationFrame(draw);
   }
   await renderer.compileAsync(scene,camera);
   // The island may finish loading while a deep link is already below it.
-  if(view&&!document.hidden)draw(performance.now());
+  if(view&&!covered&&!document.hidden)draw(performance.now());
   else ready=true;
   const ray=new T.Raycaster();
   return {
@@ -169,3 +179,4 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared) {
   };
 }
 export {postcard} from './postcard.js';
+export {diorama} from './diorama.js';
