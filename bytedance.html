@@ -6,6 +6,13 @@
     <meta name="description" content="Taul 对产品、安全行业与安全产品快速上手的思考。" />
     <meta name="author" content="Taul" />
     <meta name="theme-color" content="#f6faff" />
+  <script>
+    (() => {
+      let theme
+      try { theme = localStorage.getItem('liao-wang-theme') } catch {}
+      document.documentElement.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    })()
+  </script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="alternate icon" href="profile.png" type="image/png" />
     <title>安全产品 · Taul</title>
@@ -540,15 +547,16 @@
         try { savedTheme = localStorage.getItem('liao-wang-theme'); } catch (error) {}
         const initialTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
-        const applyTheme = (theme) => {
+        const applyTheme = (theme, remember = true) => {
           root.dataset.theme = theme;
+          document.querySelector("meta[name=theme-color]").content = theme === "dark" ? "#0b1527" : "#f6faff";
           themeToggle.textContent = theme === 'dark' ? '☀' : '☾';
           themeToggle.setAttribute('aria-label', theme === 'dark' ? '切换到浅色模式' : '切换到深色模式');
           themeToggle.title = theme === 'dark' ? '切换到浅色模式' : '切换到深色模式';
-          try { localStorage.setItem('liao-wang-theme', theme); } catch (error) {}
+          if (remember) try { localStorage.setItem('liao-wang-theme', theme); } catch (error) {}
         };
 
-        applyTheme(initialTheme);
+        applyTheme(initialTheme, false);
         themeToggle.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
 
         menuToggle.addEventListener('click', () => {

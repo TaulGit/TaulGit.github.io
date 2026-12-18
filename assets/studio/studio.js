@@ -1,3 +1,5 @@
+import { showOverlay } from '../sky/overlays.js';
+
 const one=(sel,inEl=document)=>inEl.querySelector(sel);
 const many=(sel,inEl=document)=>Array.from(inEl.querySelectorAll(sel));
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -41,7 +43,7 @@ for(const button of many('.portrait button[aria-haspopup=dialog]'))button.onclic
   img.classList.remove('zoom');img.onclick=null;
   img.src=formal?'assets/studio/taul.webp':source.src;img.alt=source.alt;
   one('p',modal).textContent=formal?'廖望 · Taul':'Taul';
-  modal.showModal();
+  showOverlay(modal);
 };
 for(const group of many('[data-switch]')){
   const buttons=many('button[aria-controls]',group);
@@ -163,6 +165,9 @@ function setRate(video,rate){
   video.playbackRate=rate;
 }
 function project(id,player=null){
+  showOverlay(projector,()=>loadFilm(id,player));
+}
+function loadFilm(id,player){
   const f=films[id];returnPlayer=player;
   projector.classList.toggle('portrait-film',!f.repo&&id!=='taul');
   one('strong',projector).textContent=f.name;
@@ -172,10 +177,10 @@ function project(id,player=null){
   setRate(big,player?.defaultPlaybackRate||1);
   big.src=movie(id);
   if(player)big.currentTime=player.currentTime;
-  projector.showModal();
   big.play().catch(()=>{});
 }
 projector.addEventListener('close',()=>{
+  if(projector.open)return;
   if(returnPlayer&&returnPlayer.readyState>0)returnPlayer.currentTime=big.ended?0:big.currentTime;
   returnPlayer=null;big.pause();big.removeAttribute('src');big.load();refresh();
 });
@@ -193,10 +198,12 @@ function player(el){
     const action=playing?'暂停':'播放';
     control.title=action;control.setAttribute('aria-label',action+films[id].name);
   };
+  let pendingSeek=null;
   const progress=()=>{
+    if(seeking||pendingSeek!==null)return;
     const percent=video.duration?video.currentTime/video.duration:0;
     el.style.setProperty('--progress',String(percent));
-    if(!seeking)bar.value=percent*100;
+    bar.value=percent*100;
   };
   const rateButton=one('.speed',el);
   if(rateButton){
@@ -217,6 +224,7 @@ function player(el){
     }else video.pause();
   }
   function select(n,direct=true){
+    pendingSeek=null;seeking=false;
     index=n;id=options[index].dataset.film;
     const f=films[id];video.pause();el.dataset.active=id;
     video.setAttribute('aria-label',f.name+(f.repo?' · 游戏实机录像':' · 功能演示'));
@@ -243,13 +251,22 @@ function player(el){
   });
   options.forEach((btn,i)=>btn.addEventListener('click',()=>select(i)));
   control.onclick=flip;video.onclick=flip;
+  // The first interaction can be a scrub before the first byte has loaded.
+  // Use only the last requested position for the currently selected film.
+  function applySeek(){
+    if(pendingSeek===null||video.readyState<1||!Number.isFinite(video.duration))return;
+    video.currentTime=pendingSeek*video.duration;
+    pendingSeek=null;
+    progress();
+  }
+  video.addEventListener('loadedmetadata',applySeek);
   bar.oninput=()=>{
     seeking=true;
-    const fraction=bar.value/100;
-    el.style.setProperty('--progress',String(fraction));
-    const set=()=>{if(video.duration)video.currentTime=bar.value/100*video.duration};
-    if(video.readyState)set();
-    else{if(!video.src)video.src=movie(id);video.preload='metadata';video.onloadedmetadata=set}
+    pendingSeek=bar.value/100;
+    el.style.setProperty('--progress',String(pendingSeek));
+    if(!video.src)video.src=movie(id);
+    if(!video.readyState)video.preload='metadata';
+    applySeek();
   };
   bar.onchange=()=>{seeking=false;progress()};
   one('.bigger',el).onclick=()=>project(id,video);
@@ -292,7 +309,7 @@ function routing(){
     img.src=original.src;img.alt=original.alt;
     img.onclick=()=>img.classList.toggle('zoom');
     one('p',modal).textContent='Doopoo · 点击图片缩放';
-    modal.showModal();
+    showOverlay(modal);
   }
   one('.pop-desk',frame).onclick=enlarge;original.onclick=enlarge;
   if(matchMedia('(max-width:873px)').matches){

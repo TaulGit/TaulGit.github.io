@@ -5,7 +5,7 @@ import { balloon,blades } from './props.js';
 import { outcrop } from './terrain.js';
 import { terminal,waterfall,lights,handheldScreen } from './animation.js';
 
-export async function mount(stage,canvas,onFrame=()=>{},prepared) {
+export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
   const ctx=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   if(!ctx) throw Error('WebGL2 unavailable');
   const model=load(false,prepared);
@@ -29,6 +29,7 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared) {
   sun.shadow.normalBias=.021;
   scene.add(sun,hemi,rim);
   const {geometry,anchors}=await model;
+  if(signal?.aborted){renderer.dispose();return}
   reset();
   const material=new T.MeshPhongMaterial({vertexColors:true,shininess:19,specular:0x1a1c22});
   const mist={value:new T.Color(0xb2ddff)};
@@ -103,9 +104,17 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared) {
     request();
   };
   const ob=new ResizeObserver(setSize);ob.observe(stage);setSize();
-  new IntersectionObserver(([e])=>{view=e.isIntersecting;last=performance.now();if(view)request()}).observe(stage);
-  document.addEventListener('visibilitychange',()=>{last=performance.now();request()});
-  new MutationObserver(request).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  const inView=new IntersectionObserver(([e])=>{view=e.isIntersecting;last=performance.now();if(view)request()});
+  inView.observe(stage);
+  document.addEventListener('visibilitychange',()=>{last=performance.now();request()},{signal});
+  const theme=new MutationObserver(request);
+  theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  signal?.addEventListener('abort',()=>{
+    ready=false;view=false;
+    cancelAnimationFrame(animId);
+    ob.disconnect();inView.disconnect();theme.disconnect();coverObserver.disconnect();
+    renderer.dispose();
+  },{once:true});
   const color=new T.Color();
   const mix=(c,a,b,f)=>c.set(a).lerp(color.set(b),f);
   function draw(now) {
@@ -154,6 +163,7 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared) {
     if(!isStill&&!animId)animId=requestAnimationFrame(draw);
   }
   await renderer.compileAsync(scene,camera);
+  if(signal?.aborted)return;
   // The island may finish loading while a deep link is already below it.
   if(view&&!covered&&!document.hidden)draw(performance.now());
   else ready=true;

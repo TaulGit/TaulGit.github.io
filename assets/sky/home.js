@@ -1,4 +1,5 @@
 import { prepare } from './prepare.js';
+import { showOverlay } from './overlays.js';
 const $=(q,el=document)=>el.querySelector(q);
 const all=(q,el=document)=>Array.from(el.querySelectorAll(q));
 const root=document.documentElement, body=document.body;
@@ -27,6 +28,14 @@ function paintTheme() {
   $('meta[name=theme-color]').content=night?'#101d42':'#addaff';
 }
 paintTheme();
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+function syncTheme(){
+  const next=load('theme')||(systemTheme.matches?'dark':'light');
+  if(root.dataset.theme!==next){root.dataset.theme=next;paintTheme()}
+}
+systemTheme.addEventListener('change',syncTheme);
+window.addEventListener('storage',syncTheme);
+window.addEventListener('pageshow',syncTheme);
 for(const button of [$('#theme'),$('#light')]) button.onclick=()=>{
   root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
   save('theme',root.dataset.theme);paintTheme();
@@ -44,6 +53,17 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('#hamburger'))toggleMenu(false);
 });
 header.addEventListener('focusout',e=>{if(e.relatedTarget&&!header.contains(e.relatedTarget))toggleMenu(false)});
+// Resolve skipped sections before the browser computes an in-page destination.
+// Otherwise the first jump can use placeholder heights that change en route.
+function measureSections(){
+  root.classList.remove('opening');
+  root.classList.add('restore-position');
+}
+document.addEventListener('click',event=>{
+  if(event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
+  const link=event.target.closest('a[href^="#"]');
+  if(link&&!link.matches('[data-point],[data-contact]'))measureSections();
+},true);
 const links=all('a[href^="#"]',menu);
 const sections=links.map(a=>$(a.hash));
 let activeSection=0;
@@ -64,7 +84,7 @@ function notify(message){
 }
 $('[data-contact]').onclick=e=>{
   if(!dialog.showModal)return;
-  e.preventDefault();dialog.showModal();chime(587);
+  e.preventDefault();showOverlay(dialog);chime(587);
 };
 $('#close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
@@ -335,8 +355,15 @@ function frame(state,dt,still) {
   return next.some((v,i)=>v!==prev[i]);
 }
 
-function bindWorld() {
+let islandSession;
+function bindWorld(signal) {
   canvas.tabIndex=0;
+  signal.addEventListener('abort',()=>{
+    $('#pause').onclick=null;
+    canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=null;
+    canvas.onlostpointercapture=canvas.onpointerleave=canvas.onkeydown=null;
+    release();fingers.clear();pinch=null;velocity=0;setHover('');
+  },{once:true});
   const local=e=>{const rect=canvas.getBoundingClientRect();return [e.clientX-rect.left,e.clientY-rect.top]};
   function pause(paused) {
     world.state.active=!paused;
@@ -347,7 +374,7 @@ function bindWorld() {
   }
   pause(reduce.matches);
   $('#pause').onclick=()=>pause(world.state.active);
-  reduce.addEventListener('change',()=>pause(reduce.matches));
+  reduce.addEventListener('change',()=>pause(reduce.matches),{signal});
   const gap=()=>{
     const [a,b]=Array.from(fingers.values());
     return Math.max(12,Math.hypot(a.x-b.x,a.y-b.y));
@@ -420,13 +447,13 @@ function bindWorld() {
     e.preventDefault();
     const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
     zoomTo(goal.zoom*Math.exp(-clamp(pixels,-130,130)*.00164));
-  },{passive:false});
+  },{passive:false,signal});
   canvas.onpointerleave=()=>{setHover('');world.invalidate()};
   window.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch'||reduce.matches||!world.state.active||scrollY>innerHeight)return;
     world.state.x=clamp((e.clientX/innerWidth-.62)*2,-1,1);
     world.state.y=clamp((e.clientY/innerHeight-.44)*2,-1,1);
-  },{passive:true});
+  },{passive:true,signal});
   canvas.onkeydown=e=>{
     const {key}=e;
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter','Home'].includes(key))return;
@@ -461,16 +488,19 @@ document.addEventListener('keydown',e=>{
 });
 function staticView(){
   if(entered)exit();
+  islandSession?.abort();
   const destinations={pc:'portfolio',game:'games',fan:'publications',mail:'contact',camp:'about',pet:'about'};
   const destination=destinations[location.hash.slice(8)];
-  if(destination)$('#'+destination).scrollIntoView();
+  if(destination){measureSections();$('#'+destination).scrollIntoView()}
   body.classList.remove('interactive');stage.classList.remove('ready','turned');
   body.classList.add('static');canvas.tabIndex=-1;canvas.setAttribute('aria-hidden','true');
   world=null;paintTheme();
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();staticView()});
-canvas.addEventListener('webglcontextrestored',()=>location.reload());
+canvas.addEventListener('webglcontextrestored',()=>startIsland());
 async function startIsland(){
+  islandSession=new AbortController();
+  const {signal}=islandSession;
   if(root.classList.contains('off-island')){
     root.classList.remove('off-island');
     paintTheme();
@@ -483,9 +513,14 @@ async function startIsland(){
     prepared.catch(()=>{});
     await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
     const {mount}=await sceneModule;
-    world=await mount(stage,canvas,frame,prepared);
-    bindWorld();body.classList.add('interactive');syncTour();
+    if(signal.aborted)return;
+    const instance=await mount(stage,canvas,frame,prepared,signal);
+    if(signal.aborted)return;
+    world=instance;
+    body.classList.remove('static');canvas.removeAttribute('aria-hidden');
+    bindWorld(signal);body.classList.add('interactive');syncTour();
   } catch (error) {
+    if(signal.aborted)return;
     console.warn('3D unavailable. Showing the illustrated home page.',error);
     staticView();
   }

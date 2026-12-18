@@ -12,7 +12,13 @@
   <title>廖望 Taul · AI 产品与应用研发</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/sky/outfit.woff2" as="font" type="font/woff2" crossorigin>
-  <script>try { if(localStorage.getItem('liao-wang-theme')==='dark') document.documentElement.dataset.theme='dark' }catch{}</script>
+  <script>
+    (() => {
+      let theme
+      try { theme = localStorage.getItem('liao-wang-theme') } catch {}
+      document.documentElement.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    })()
+  </script>
   <script>
     // Arrive directly at the requested section. Smooth scrolling resumes after initial positioning.
     const below = location.hash && !/^#(?:top|main-content|island(?:-.*)?)$/.test(location.hash)
@@ -72,7 +78,7 @@
       <div class="actions">
         <button type="button" class="round" id="audio" title="开启环境音" aria-label="开启环境音"><svg aria-hidden="true" class="icon VolumeX"><use href="#i-VolumeX"/></svg><svg aria-hidden="true" class="icon Volume2"><use href="#i-Volume2"/></svg></button>
         <button type="button" class="round" id="theme" title="切换昼夜" aria-label="切换昼夜"><svg aria-hidden="true" class="icon Moon"><use href="#i-Moon"/></svg><svg aria-hidden="true" class="icon Sun"><use href="#i-Sun"/></svg></button>
-        <a class="pill contact" href="#contact" data-contact>联系我 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
+        <a class="pill contact" href="#contact" data-contact aria-label="联系我"><span>联系我</span><svg aria-hidden="true" class="icon Mail"><use href="#i-Mail"/></svg><svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
         <button type="button" class="round" id="hamburger" title="打开导航" aria-label="打开导航"><svg aria-hidden="true" class="icon Menu"><use href="#i-Menu"/></svg><svg aria-hidden="true" class="icon X"><use href="#i-X"/></svg></button>
       </div>
     </nav>
@@ -268,23 +274,29 @@
         </article>
       </section>
 
-      <section id="about" class="volume profile-chapter" aria-labelledby="about-h">
-        <div class="portrait enter">
-          <button type="button" class="photo" aria-label="放大 Taul 的头像" aria-haspopup="dialog"><img src="assets/studio/taul-token.webp" alt="天才就是 1% 的灵感加 99% 的 token" loading="lazy" decoding="async" width="1216" height="847"></button>
-          <button type="button" class="id-photo" aria-label="放大廖望的证件照" aria-haspopup="dialog"><img src="assets/studio/id-photo.webp" alt="廖望" width="328" height="328" loading="lazy"><svg aria-hidden="true" class="icon Maximize"><use href="#i-Maximize"/></svg></button>
-          <div class="signature"><span>Taul</span><button id="like" class="pill ghost" aria-pressed="false"><svg aria-hidden="true" class="icon Heart"><use href="#i-Heart"/></svg><span>喜欢</span></button></div>
+      <section id="about" class="volume profile-chapter enter" aria-labelledby="about-h">
+        <div class="profile-wall">
+          <img data-near src="assets/studio/taul-token.webp" width="1216" height="847" alt="天才就是 1% 的灵感加 99% 的 token — xQc" loading="lazy" decoding="async">
         </div>
-        <div class="bio-text enter">
-          <p class="eyebrow">About me</p>
-          <h2 id="about-h">你好，我是廖望<span class="period">。</span></h2>
-          <p>我在杭州电子科技大学读硕士，跟随宋艳辉教授研究自然语言处理和大模型后训练。</p>
-          <p>爱画画、剪视频，也玩了 3,000 多小时游戏。现在我用 AI 写游戏，自己调镜头和手感。这座浮岛也是我的作品。</p>
-          <div class="handles"><div class="social-links">
-                <a class="social-link" href="https://blog.csdn.net/m0_67262022?spm=1000.2115.3001.5343" target="_blank" rel="noopener noreferrer">CSDN<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
-                <a class="social-link" href="https://space.bilibili.com/446316673?spm_id_from=333.1007.0.0" target="_blank" rel="noopener noreferrer">B站<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
-                <a class="social-link" href="https://www.xiaohongshu.com/user/profile/6246e67e00000000210217cc" target="_blank" rel="noopener noreferrer">小红书<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
-              </div>
-      </div>
+        <div class="profile-copy">
+          <div class="portrait">
+            <div class="faces">
+              <button type="button" class="photo" aria-label="放大 Taul 的游戏头像" aria-haspopup="dialog"><img src="assets/studio/taul-avatar.webp" alt="Taul 的游戏头像" width="378" height="378" loading="lazy" decoding="async"></button>
+              <button type="button" class="id-photo" aria-label="放大廖望的证件照" aria-haspopup="dialog"><img src="assets/studio/id-photo.webp" alt="廖望的证件照" width="328" height="328" loading="lazy" decoding="async"></button>
+            </div>
+            <span class="signature">Taul</span>
+            <button id="like" type="button" class="pill ghost" aria-pressed="false"><svg aria-hidden="true" class="icon Heart"><use href="#i-Heart"/></svg><span>喜欢</span></button>
+          </div>
+          <div class="bio-text">
+            <h2 id="about-h">你好，我是廖望<span class="period">。</span></h2>
+            <p>我本科毕业于福州大学信管，<span>目前在杭电</span><span>读管科硕士</span>，<span>方向NLP和LLM后训练</span></p>
+            <p>做训练，也做AI开发和各种应用，<span>比如写点<a href="#games">游戏</a>，</span><span><a href="#top">这座浮岛</a>也是我的作品。</span></p>
+          </div>
+          <div class="social-links">
+            <a class="social-link" href="https://blog.csdn.net/m0_67262022?spm=1000.2115.3001.5343" target="_blank" rel="noopener noreferrer">CSDN<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
+            <a class="social-link" href="https://space.bilibili.com/446316673?spm_id_from=333.1007.0.0" target="_blank" rel="noopener noreferrer">B站<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
+            <a class="social-link" href="https://www.xiaohongshu.com/user/profile/6246e67e00000000210217cc" target="_blank" rel="noopener noreferrer">小红书<svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
+          </div>
         </div>
       </section>
       <section id="resume" aria-labelledby="resume-h" class="volume">

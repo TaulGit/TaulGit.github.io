@@ -2,12 +2,11 @@
   'use strict';
 
   const themeToggle = document.getElementById('theme-toggle');
-  let storedTheme;
-  try { storedTheme = localStorage.getItem('liao-wang-theme'); } catch (_) {}
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
   function applyTheme(value) {
     const theme = value === 'dark' ? 'dark' : 'light';
     document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#0b1527' : '#f6faff';
     if (themeToggle) {
       themeToggle.textContent = theme === 'dark' ? '☀' : '☾';
       const label = theme === 'dark' ? '切换到浅色模式' : '切换到深色模式';
@@ -15,7 +14,15 @@
       themeToggle.title = label;
     }
   }
-  applyTheme(storedTheme || (prefersDark.matches ? 'dark' : 'light'));
+  function syncTheme() {
+    let storedTheme;
+    try { storedTheme = localStorage.getItem('liao-wang-theme'); } catch (_) {}
+    applyTheme(storedTheme || (prefersDark.matches ? 'dark' : 'light'));
+  }
+  syncTheme();
+  prefersDark.addEventListener('change', syncTheme);
+  window.addEventListener('storage', syncTheme);
+  window.addEventListener('pageshow', syncTheme);
   themeToggle?.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
