@@ -155,7 +155,7 @@ const films={
   taul:{name:'Taul · 作品短片',about:'云上工作室 · AI 应用与独立游戏'}
 };
 const base=new URL('./',import.meta.url);
-const movie=id=>new URL(id+'.mp4',base).href;
+const movie=id=>(id==='taul'&&one('[data-reel]')?.href)||new URL(id+'.mp4',base).href;
 const poster=id=>new URL(id+'.webp',base).href;
 const projector=one('#projection'),big=one('video',projector);
 let returnPlayer=null;

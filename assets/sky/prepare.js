@@ -1,8 +1,10 @@
 // Start geometry construction and baked lighting while the first frame paints.
 // JS workers receive the occlusion data when it arrives, in parallel with mesh assembly.
 export async function prepare(city=false) {
-  const url=new URL('assembler.js',import.meta.url);
-  const lighting=fetch(new URL(city?'../studio/wuhan.bin':'light.bin',import.meta.url))
+  // Keep the geometry worker and its baked lighting on the same release.
+  const version=new URL(import.meta.url).search;
+  const url=new URL('assembler.js'+version,import.meta.url);
+  const lighting=fetch(new URL(city?'../studio/wuhan.bin':'light.bin'+version,import.meta.url))
     .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   let worker;
   try{

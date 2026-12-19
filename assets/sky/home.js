@@ -1,9 +1,11 @@
-import { prepare } from './prepare.js';
+import { prepare } from './prepare.js?v=ty2';
 import { showOverlay } from './overlays.js';
+const revision=new URL(import.meta.url).search;
 const $=(q,el=document)=>el.querySelector(q);
 const all=(q,el=document)=>Array.from(el.querySelectorAll(q));
 const root=document.documentElement, body=document.body;
 const header=$('#header'), menu=$('#menu'), stage=$('#stage'), canvas=$('#world');
+const canvasLabel=canvas.getAttribute('aria-label');
 const dialog=$('#letter'), reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const save=(key,value)=>{try{localStorage.setItem('liao-wang-'+key,value)}catch{}};
@@ -22,8 +24,8 @@ function paintTheme() {
   if(night)body.classList.add('has-night');
   if(!worldReady()&&!root.classList.contains('off-island')){
     const base=night?'assets/sky/moon':'assets/sky/island';
-    $('.poster source').srcset=base+'-small.webp';
-    $('.poster img').src=base+'.webp';
+    $('.poster source').srcset=base+'-small.webp'+revision;
+    $('.poster img').src=base+'.webp'+revision;
   }
   $('meta[name=theme-color]').content=night?'#101d42':'#addaff';
 }
@@ -117,6 +119,34 @@ function hearts(x,y) {
     body.append(el);setTimeout(()=>el.remove(),2100);
   }
 }
+let smileTimer;
+function petTangyuan(){
+  const session=world,state=session.state;
+  clearTimeout(smileTimer);
+  state.patAt=performance.now();
+  state.petSmile=true;
+  session.invalidate();
+  smileTimer=setTimeout(()=>{
+    state.petSmile=false;
+    if(world===session)session.invalidate();
+  },1550);
+  chime(659);chime(880,.146);
+  all('.pet-spark').forEach(el=>el.remove());
+  if(reduce.matches||!state.active)return;
+  const [x,y]=session.project('purr'),box=canvas.getBoundingClientRect();
+  const lift=Math.min(78,Math.max(30,y-36));
+  for(const [dx,size,delay,glyph] of [[-42,17,125,'♥'],[0,26,0,'♥'],[36,20,220,'♥'],[-63,15,260,'✦'],[58,16,80,'✦']]){
+    const spark=document.createElement('span');
+    spark.className='heart-pop pet-spark';
+    spark.setAttribute('aria-hidden','true');
+    spark.textContent=glyph;
+    Object.assign(spark.style,{left:box.left+x+dx*.53+'px',top:box.top+y+'px',fontSize:size+'px',animationDelay:delay+'ms'});
+    if(glyph==='✦')spark.style.color='#ffbe47';
+    spark.style.setProperty('--dx',dx+'px');
+    spark.style.setProperty('--dy',-lift*(size+20)/46+'px');
+    body.append(spark);setTimeout(()=>spark.remove(),1580);
+  }
+}
 like.onclick=e=>{
   liked=!liked;save('liked',String(liked));paintLike();
   if(liked){const b=e.currentTarget.getBoundingClientRect();hearts(b.x+b.width/2,b.y);chime(784)}
@@ -185,7 +215,7 @@ const scenes={
   mail:{name:'联系我',en:'04 / Mailbox',yaw:-.19,pitch:.18,zoom:3.08,target:[2.77,1.03,1.73]},
   camp:{name:'关于我',en:'05 / Campsite',yaw:2.99,pitch:.22,zoom:2.56,target:[-.51,.91,-2.42],
     text:'廖望，福州大学本科，杭州电子科技大学硕士在读。',links:[['关于我','#about'],['实习经历','#experience']]},
-  pet:{name:'汤圆',en:'06 / Tangyuan',yaw:-.18,pitch:.188,zoom:4.12,target:[-.15,4.32,.41],
+  pet:{name:'汤圆',en:'06 / Tangyuan',yaw:-.18,pitch:.188,zoom:3.99,target:[.018,4.32,.41],
     text:'我养的美短起司小公猫。'}
 };
 let recording,productImage,advanceScreen,stopPocket;
@@ -271,6 +301,7 @@ function focusOn(key=''){
   stopPocket?.();stopPocket=null;
   const scene=scenes[key];
   spot=key;
+  canvas.setAttribute('aria-label',key==='pet'?'拖动旋转汤圆，方向键调整视角，回车或空格摸摸汤圆':canvasLabel);
   advanceScreen=null;world.state.display=null;
   body.classList.toggle('focused',!!key);
   panel.hidden=!key;setHover('');
@@ -292,13 +323,8 @@ function focusOn(key=''){
       <button class="text-link" id="close-up" type="button" aria-pressed="false">看正脸 ${icon('ArrowUpRight')}</button></div>`;
     for(const button of all('.cat-prints button',entry)){
       button.onclick=()=>{
-        const modal=$('#lightbox'),img=$('img',modal),source=$('img',button);
-        modal.classList.remove('desk-fullscreen');
-        modal.setAttribute('aria-label',source.alt);
-        img.classList.remove('zoom');img.onclick=null;
-        img.src=source.src;img.alt=source.alt;
-        $('p',modal).textContent=source.alt;
-        showOverlay(modal);
+        const source=$('img',button);
+        showKitten(source.src,source.alt);
       };
     }
     const close=$('#close-up',entry);
@@ -306,7 +332,7 @@ function focusOn(key=''){
       const near=close.getAttribute('aria-pressed')==='false';
       close.setAttribute('aria-pressed',String(near));
       close.innerHTML=near?icon('ArrowLeft')+' 看全身':'看正脸 '+icon('ArrowUpRight');
-      setGoal(near?{yaw:-.346,pitch:.083,zoom:7.42,target:[-.58,4.528,.489]}:scene);
+      setGoal(near?{yaw:-.211,pitch:.125,zoom:6.66,target:[-.564,4.574,.493]}:scene);
     };
   }
   if(key==='fan'){
@@ -338,11 +364,7 @@ function focusOn(key=''){
     $(a.hash)?.scrollIntoView();
   };
   if(key==='pc')showDesktop();
-  if(key==='pet')$('#pet').onclick=()=>{
-    world.state.patAt=performance.now();world.invalidate();
-    const [x,y]=world.project('pet');
-    hearts(x,y);chime(659);chime(880,.146);
-  };
+  if(key==='pet')$('#pet').onclick=petTangyuan;
   chime([523,659,740,880,587,784][Object.keys(scenes).indexOf(key)]);
 }
 function enter(key,fromHistory=false,profile=false) {
@@ -374,6 +396,7 @@ function exit() {
   stopPocket?.();stopPocket=null;
   entered=false;pinch=null;pointer=null;fingers.clear();canvas.classList.remove('held');
   body.classList.remove('immersed','focused');
+  canvas.setAttribute('aria-label',canvasLabel);
   $('.reading').inert=false;header.inert=false;
   tour.hidden=true;spot='';world.state.display=null;advanceScreen=null;panel.replaceChildren();reset();
   Object.assign(world.state,{frame:1,cx:.5,cy:.5,zoom:.956,yaw:0,pitch:.366});
@@ -392,13 +415,14 @@ function leaveTour(){
   history.replaceState(null,'','#top');exit();
 }
 function syncTour() {
-  if(!world)return;
+  if(!world){if(body.classList.contains('static'))staticPet();return}
   const match=location.hash.match(/^#island(?:-(pc|game|fan|mail|camp|pet|build))?$/);
   if(entered&&((match&&(match[1]||'')===(comparing?'build':spot))||(history.state?.gallery==='atlas'&&spot==='fan')))return;
   if(match) enter(match[1]||'',true);
   else if(entered) exit();
 }
 window.addEventListener('popstate',syncTour);
+window.addEventListener('hashchange',syncTour);
 all('[data-point]').forEach(el=>el.onclick=e=>{
   if(!world||e.metaKey||e.ctrlKey||e.shiftKey)return;
   e.preventDefault();enter(el.dataset.point);
@@ -527,7 +551,8 @@ function bindWorld(signal) {
   canvas.onpointerleave=()=>{setHover('');world.invalidate()};
   window.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch'||reduce.matches||!world.state.active||scrollY>innerHeight)return;
-    world.state.x=clamp((e.clientX/innerWidth-.62)*2,-1,1);
+    const center=spot==='pet'?world.state.cx:.62;
+    world.state.x=clamp((e.clientX/innerWidth-center)*2,-1,1);
     world.state.y=clamp((e.clientY/innerHeight-.44)*2,-1,1);
   },{passive:true,signal});
   canvas.onkeydown=e=>{
@@ -539,7 +564,9 @@ function bindWorld(signal) {
     if(key==='ArrowUp')goal.pitch=clamp(goal.pitch+.13,-.075,1.05);
     if(key==='ArrowDown')goal.pitch=clamp(goal.pitch-.13,-.075,1.05);
     if(key==='Home')entered?enter(''):reset();
-    if(key==='Enter'||key===' ')enter('pc');
+    if((key==='Enter'||key===' ')&&!e.repeat){
+      if(spot==='pet')petTangyuan();else enter('pc');
+    }
     world.invalidate();
   };
 }
@@ -562,15 +589,31 @@ document.addEventListener('keydown',e=>{
     if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}
   }
 });
+function showKitten(src,alt){
+  const modal=$('#lightbox'),img=$('img',modal);
+  modal.classList.remove('desk-fullscreen');
+  modal.setAttribute('aria-label',alt);
+  img.classList.remove('zoom');img.onclick=null;
+  img.src=src;img.alt=alt;
+  $('p',modal).textContent=alt;
+  showOverlay(modal);
+}
+function staticPet(){
+  if(location.hash!=='#island-pet'||$('dialog[open]'))return;
+  // A direct link should still show Tangyuan when WebGL is unavailable.
+  history.replaceState(null,'','#top');
+  showKitten('assets/sky/kitten.webp'+revision,'汤圆 · 我家的美短起司小公猫');
+  history.replaceState(history.state,'','#island-pet');
+}
 function staticView(){
   if(entered)exit();
   islandSession?.abort();
-  const destinations={build:'top',pc:'portfolio',game:'games',fan:'publications',mail:'contact',camp:'about',pet:'about'};
+  const destinations={build:'top',pc:'portfolio',game:'games',fan:'publications',mail:'contact',camp:'about',pet:'top'};
   const destination=destinations[location.hash.slice(8)];
   if(destination){measureSections();$('#'+destination).scrollIntoView()}
   body.classList.remove('interactive');stage.classList.remove('ready','turned');
   body.classList.add('static');canvas.tabIndex=-1;canvas.setAttribute('aria-hidden','true');
-  world=null;paintTheme();
+  world=null;paintTheme();staticPet();
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();staticView()});
 canvas.addEventListener('webglcontextrestored',()=>startIsland());
@@ -583,7 +626,7 @@ async function startIsland(){
   }
   try {
     if(!('WebGL2RenderingContext' in window))return staticView();
-    const sceneModule=import('./scene.js');
+    const sceneModule=import('./scene.js'+revision);
     const prepared=prepare();
     // The poster and ordinary anchor links stay usable if WebGL is absent.
     prepared.catch(()=>{});

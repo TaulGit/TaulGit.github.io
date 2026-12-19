@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#addaff">
   <meta property="og:title" content="廖望 Taul · AI 产品与应用研发">
   <meta property="og:description" content="欢迎来我的云上工作室，看看我用 AI 做的产品和游戏。">
-  <meta property="og:image" content="https://taul-git-github-io.vercel.app/assets/sky/share.jpg">
+  <meta property="og:image" content="https://taul-git-github-io.vercel.app/assets/sky/share.jpg?v=ty2">
   <title>廖望 Taul · AI 产品与应用研发</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/sky/outfit.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,7 +38,7 @@
     } else {
       const scene = document.createElement('link')
       scene.rel = 'modulepreload'
-      scene.href = 'assets/sky/scene.js'
+      scene.href = 'assets/sky/scene.js?v=ty2'
       document.head.append(scene)
     }
     if (location.hash || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
@@ -52,13 +52,13 @@
       document.addEventListener('keydown', reveal, {once:true})
     }
   </script>
-  <link rel="stylesheet" href="assets/sky/home.css">
-  <link rel="modulepreload" href="assets/sky/prepare.js">
-  <link rel="stylesheet" href="assets/studio/studio.css">
+  <link rel="stylesheet" href="assets/sky/home.css?v=ty2">
+  <link rel="modulepreload" href="assets/sky/prepare.js?v=ty2">
+  <link rel="stylesheet" href="assets/studio/studio.css?v=ty2">
   <link rel="stylesheet" href="assets/research/research.css">
   <link rel="stylesheet" href="assets/research/atlas.css">
-  <script type="module" src="assets/sky/home.js"></script>
-  <script type="module" src="assets/studio/studio.js"></script>
+  <script type="module" src="assets/sky/home.js?v=ty2"></script>
+  <script type="module" src="assets/studio/studio.js?v=ty2"></script>
   <script type="module" src="assets/sky/contours.js"></script>
   <script type="module" src="assets/research/research.js"></script>
   <script type="module" src="assets/research/atlas.js"></script>
@@ -101,11 +101,11 @@
         <p class="bio"><span>廖望 · 杭州电子科技大学硕士在读</span><br><span>做实用的 AI，也做好玩的游戏。</span></p>
         <div class="cta">
           <a class="pill primary" href="#portfolio">探索作品 <svg aria-hidden="true" class="icon ArrowDownRight"><use href="#i-ArrowDownRight"/></svg></a>
-          <a class="pill ghost reel" href="assets/studio/taul.mp4" data-reel aria-label="播放 36 秒作品短片"><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg> 作品短片</a>
+          <a class="pill ghost reel" href="assets/studio/taul.mp4?v=ty2" data-reel aria-label="播放 36 秒作品短片"><svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg> 作品短片</a>
         </div>
       </div>
       <div id="stage" role="group" aria-label="云上工作室 3D 浮岛">
-        <picture class="poster"><source media="(max-width: 760px)" srcset="assets/sky/island-small.webp"><img fetchpriority="high" loading="lazy" width="1320" height="1320" src="assets/sky/island.webp" alt="汤圆趴在一台微笑的复古电脑上，旁边有掌机、风力发电机和红色信箱。"></picture>
+        <picture class="poster"><source media="(max-width: 760px)" srcset="assets/sky/island-small.webp?v=ty2"><img fetchpriority="high" loading="lazy" width="1320" height="1320" src="assets/sky/island.webp?v=ty2" alt="Q 版汤圆趴在一台微笑的复古电脑上，旁边有掌机、风力发电机和红色信箱。"></picture>
         <canvas id="world" aria-label="拖动旋转浮岛，方向键调整视角，回车进入探索" role="button"></canvas>
         <div class="spots">
           <a class="spot game" data-point="game" href="#games"><svg aria-hidden="true" class="icon Gamepad2"><use href="#i-Gamepad2"/></svg>游戏作品</a>
@@ -398,7 +398,7 @@
                   <ul><li>Neo4j</li><li>PostgreSQL</li><li>SQLite</li><li>Supabase</li></ul>
                 </div>
                 <div id="tool-art" hidden>
-                  <h4>视觉创作<a href="assets/studio/taul.mp4" class="text-link" data-reel>看短片 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
+                  <h4>视觉创作<a href="assets/studio/taul.mp4?v=ty2" class="text-link" data-reel>看短片 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
                   <p>给浮岛建模，为作品短片设计分镜、剪辑和动效。</p>
                   <ul><li>Three.js</li><li>Premiere Pro</li><li>Final Cut Pro</li><li>Photoshop</li></ul>
                 </div>
@@ -408,7 +408,7 @@
               <div aria-live="polite" class="trophies">
                 <div id="prize-cup">
                   <button class="honor-shot competition" type="button" aria-label="放大查看正大杯答辩现场" aria-haspopup="dialog" data-photo="正大杯答辩现场">
-                    <img class="proof" src="assets/studio/competition.webp" alt="正大杯答辩现场" loading="lazy" decoding="async">
+                    <span class="competition-window"><img class="proof" src="assets/studio/competition.webp?v=ty2" alt="正大杯答辩现场" loading="lazy" decoding="async"></span>
                     <img class="insignia" src="assets/studio/cup.webp" alt="" loading="lazy" width="460" height="352">
                     <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg>
                   </button>
@@ -417,7 +417,7 @@
                 </div>
                 <div id="prize-cap" hidden>
                   <button class="honor-shot credential" type="button" aria-label="放大查看软件设计师资格证书" aria-haspopup="dialog" data-photo="软件设计师资格证书">
-                    <img class="proof" src="assets/studio/credential.webp" alt="软件设计师资格证书" loading="lazy" decoding="async">
+                    <img class="proof" src="assets/studio/credential.webp?v=ty2" alt="软件设计师资格证书" loading="lazy" decoding="async">
                     <img class="insignia" src="assets/studio/cap.webp" alt="" loading="lazy" width="460" height="352">
                     <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg>
                   </button>
@@ -426,7 +426,7 @@
                 </div>
                 <div id="prize-heart" hidden>
                   <button class="honor-shot summit" type="button" aria-label="放大查看2025 世界互联网大会乌镇峰会现场" aria-haspopup="dialog" data-photo="2025 世界互联网大会乌镇峰会现场">
-                    <img class="proof" src="assets/studio/summit.webp" alt="2025 世界互联网大会乌镇峰会现场" loading="lazy" decoding="async">
+                    <img class="proof" src="assets/studio/summit.webp?v=ty2" alt="2025 世界互联网大会乌镇峰会现场" loading="lazy" decoding="async">
                     <img class="insignia" src="assets/studio/heart.webp" alt="" loading="lazy" width="460" height="352">
                     <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg>
                   </button>

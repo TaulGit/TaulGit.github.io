@@ -1,7 +1,8 @@
 import { group, merge, reset, clean } from './shapes.js';
 import { island } from './terrain.js';
 import { mailbox, handheld, windmill, extras } from './props.js';
-import { computer, cat } from './computer.js';
+import { computer } from './computer.js';
+import { cat } from './tangyuan.js';
 
 export function makeModel() {
   reset();

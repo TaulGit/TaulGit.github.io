@@ -767,15 +767,20 @@
 .tool-text>div{min-height:16.5em}
 .collection .tool-text li{margin:0}
 .honors .trophies{width:100%}
-.honor-shot{display:block;position:relative;width:94%;max-width:414px;aspect-ratio:1.84;margin:5px auto 33px;transform:rotate(-2.6deg);border:7px solid white;border-radius:18px;background:#0a327f;box-shadow:0 19px 36px #0618534f,0 4px 10px #00123825;cursor:zoom-in;transition:transform .46s cubic-bezier(.21,.83,.22,1)}
+.honor-shot{display:block;position:relative;width:94%;max-width:414px;aspect-ratio:1.64;margin:5px auto 33px;transform:rotate(-2.6deg);border:7px solid white;border-radius:18px;background:#0a327f;box-shadow:0 19px 36px #0618534f,0 4px 10px #00123825;cursor:zoom-in;transition:transform .46s cubic-bezier(.21,.83,.22,1)}
 .honor-shot.credential{transform:rotate(2.2deg)}
-.honor-shot.summit{background:linear-gradient(165deg,#00288b,#0d398e)}
+.honor-shot.summit{background:#0d398e}
 .honor-shot:is(:hover,:focus-visible){transform:translateY(-3px) rotate(0)}
 .honor-shot img.proof{animation:none;filter:none;position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:11px;margin:0}
-.honor-shot.credential img.proof{object-position:50% 58%}
-.honor-shot.summit img.proof{object-fit:contain;object-position:50% 42%}
+.honor-shot .competition-window{position:absolute;inset:0;overflow:hidden;border-radius:11px}
+.honor-shot .competition-window img.proof{width:132%;max-width:none;height:129%;top:auto;left:-8%;right:auto;bottom:0;object-position:left bottom}
+.honor-shot.credential img.proof{object-position:50% 71%}
+.honor-shot.credential img.insignia{width:30%;right:-13%;bottom:-15%}
+.honor-shot.summit img.proof{object-position:50% 27%}
+.honor-shot.summit img.insignia{left:-12%;right:auto}
 .honor-shot img.insignia{position:absolute;bottom:-12%;right:-12%;width:35%;height:auto;margin:0;filter:drop-shadow(0 8px 8px #12275357)}
 .honor-shot .icon{position:absolute;right:9px;top:9px;background:#1024419e;border-radius:50%;color:white;width:29px;height:29px;padding:6px}
+.honor-shot.summit .icon{right:6px;top:6px}
 .honor-shot:focus-visible{outline:3px solid white;outline-offset:6px}
 .collection .prize-tabs button{white-space:nowrap}
 @media(max-width:1030px){

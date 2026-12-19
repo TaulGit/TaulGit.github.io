@@ -19,6 +19,16 @@ const out=name=>path.join(__dirname,'../../assets/sky/'+name);
    if(channels[3]?.max!==255||channels[3].min!==0)throw Error('Missing alpha');
    for(const width of [1320,720])await sharp(img).resize(width).webp({quality:width===1320?88:84}).toFile(out(name+(width===1320?'':'-small')+'.webp'));
   }
+  // Keep the linked pet portrait available on devices without WebGL 2.
+  await p.evaluate(()=>{
+    document.documentElement.dataset.theme='light';
+    Object.assign(hero.state,{yaw:-.18,pitch:.188,zoom:4.23,active:false});
+    hero.state.target.set(.09,4.125,.41);
+    hero.invalidate();
+  });
+  await p.waitForTimeout(350);
+  const portrait=await p.screenshot({omitBackground:true,clip:{x:0,y:165,width:1320,height:990}});
+  await sharp(portrait).flatten({background:'#c5e5ff'}).resize(1080).webp({quality:87}).toFile(out('kitten.webp'));
   await p.setViewportSize({width:1600,height:840});
   await p.goto(origin,{waitUntil:'domcontentloaded'});
   await p.waitForSelector('#stage.ready');

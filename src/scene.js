@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { load } from './load.js';
+import { tangyuanMotion } from './pet-motion.js';
 import { sin,cos,reset,group,vec,merge,gem,rand,clean } from './shapes.js';
 import { balloon,blades } from './props.js';
 import { outcrop } from './terrain.js';
@@ -34,89 +35,10 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
   const material=new T.MeshPhongMaterial({vertexColors:true,shininess:19,specular:0x1a1c22});
   const mist={value:new T.Color(0xb2ddff)};
   // One mesh, one draw. Compare a neutral modelling material with the finished island.
-  const cut={value:0},catMotion={value:new T.Vector3()};
-  // Only these contiguous vertex ranges move. Keep the one-draw island intact.
-  const range=name=>'gl_VertexID>='+parts[name][0]+' && gl_VertexID<'+parts[name][1];
-  const blink={value:0},mapReady={value:0};
-  const coatReady={value:0};
-  const coatMap={value:new T.TextureLoader().load(new URL('tabby.webp',import.meta.url).href,texture=>{
-    if(signal?.aborted){texture.dispose();return}
-    texture.colorSpace=T.SRGBColorSpace;
-    coatReady.value=1;request();
-  },undefined,()=>{})};
-  const map={value:new T.TextureLoader().load(new URL('tangyuan.webp',import.meta.url).href,texture=>{
-    if(signal?.aborted){texture.dispose();return}
-    texture.colorSpace=T.SRGBColorSpace;
-    mapReady.value=1;request();
-  },undefined,()=>{})};
+  const cut={value:0};
+  const kitten=anchors.head&&parts?.face?tangyuanMotion(anchors,parts):null;
   material.onBeforeCompile=shader=>{
     shader.uniforms.mist=mist;shader.uniforms.uCut=cut;
-    if(anchors.head&&parts?.fur&&parts?.body&&parts?.tail){
-      const local={value:anchors.head.clone().invert()};
-      shader.uniforms.uFlank={value:anchors.pet.clone().invert()};
-      shader.uniforms.uFurMap=coatMap;
-      shader.uniforms.uFurReady=coatReady;
-      shader.uniforms.uNap=catMotion;
-      shader.uniforms.uFace=map;
-      shader.uniforms.uReady=mapReady;
-      shader.uniforms.uLocal=local;
-      shader.uniforms.uBlink=blink;
-      shader.vertexShader='uniform vec3 uNap; uniform mat4 uLocal; uniform mat4 uFlank; uniform float uBlink; varying vec3 vFace;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-        #include <begin_vertex>
-        vFace=vec3(0.,0.,-1.);
-        if(${range('body')}){
-          vec3 localPet=(uFlank*vec4(position,1.)).xyz;
-          vFace=vec3((localPet.xy-vec2(.206,.273))/vec2(1.534,.846)+.5,-2.);
-          transformed.y+=uNap.x*smoothstep(3.88,4.4,position.y);
-        }
-        if(gl_VertexID>=${parts.fur[0]} && gl_VertexID<${Math.max(parts.trim[1],parts.glint[1])}){
-          vec3 p=(uLocal*vec4(position,1.)).xyz;
-          if(${range('fur')}) vFace=p;
-          float close=uBlink*max(0.,1.-length(vec2(abs(p.x)-.182,p.y)*vec2(9.,8.)));
-          transformed+=vec3(uNap.y*.014,uNap.x*.45+uNap.y*(.027+p.z*.12),-uNap.y*.12*p.y);
-          if(p.z>.20) transformed.z-=.059*close;
-          if(${range('glint')})transformed.z-=.23*uBlink;
-        }
-        if(${range('bib')}) vFace=vec3((uFlank*vec4(position,1.)).xy,-4.);
-        if(${range('tail')}){
-          vFace=vec3((uFlank*vec4(position,1.)).xy,-3.);
-          float curl=1.-smoothstep(3.34,4.08,position.y);
-          transformed.x+=curl*uNap.z;
-          transformed.y+=curl*uNap.y*.05;
-        }`);
-      shader.fragmentShader='uniform sampler2D uFace; uniform sampler2D uFurMap; uniform float uFurReady; uniform float uBlink; uniform float uReady; varying vec3 vFace;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-        #include <color_fragment>
-        if(vFace.z< -2.5 && uFurReady>.5){
-          vec2 source=vFace.z< -3.5?vec2(.45,.57)+vec2(.48,.93)*vFace.xy:vec2(.11,.55)+vec2(.37,.54)*vFace.xy;
-          vec3 grain=texture2D(uFurMap,source).rgb;
-          if(vFace.z< -3.5)diffuseColor.rgb*=.894+.44*grain;
-          else diffuseColor.rgb=mix(diffuseColor.rgb,grain,.29)*(.84+.59*grain);
-        }else if(vFace.z< -1.5 && uFurReady>.5){
-          vec3 fur=texture2D(uFurMap,vFace.xy).rgb;
-          float bib=1.-smoothstep(.18,.36,vFace.x-.058*vFace.y);
-          diffuseColor.rgb=mix(fur,vec3(.966,.94,.89),max(bib,1.-smoothstep(.035,.31,vFace.y)));
-        }
-        if(vFace.z>-.6 && uFurReady>.5){
-          vec2 crown=vec2(.49+.52*vFace.x,.55+.57*vFace.y);
-          vec3 mantle=texture2D(uFurMap,crown).rgb;
-          vec3 back=mix(mantle*.91+vec3(.034,.031,.027),vec3(.905,.881,.826),1.-smoothstep(-.197,-.107,vFace.y));
-          diffuseColor.rgb=mix(diffuseColor.rgb,back,(1.-smoothstep(.048,.151,vFace.z))*.92);
-        }
-        if(vFace.z>-.01 && uReady>.5){
-          vec2 uv=vec2(.5,.45)+vFace.xy*(518./600.);
-          vec2 e=vec2(abs(vFace.x-.002)-.182,vFace.y-.003);
-          float radius=length(e*vec2(9.6,11.9));
-          float line=e.y-.021*(e.x*10.)*(e.x*10.);
-          float lid=uBlink*(1.-smoothstep(.86,1.28,radius));
-          vec2 st=uv;
-          st.y+=smoothstep(.0,.8,lid)*sign(line)*.083*(1.-smoothstep(.14,1.23,radius));
-          vec3 pigment=texture2D(uFace,st).rgb;
-          pigment=mix(pigment,vec3(.027,.021,.017),smoothstep(.3,.95,lid)*(1.-smoothstep(.002,.012,abs(line))));
-          pigment*=1.-.155*(1.-smoothstep(.79,1.17,radius))*smoothstep(.007,.06,e.y);
-          float front=smoothstep(.001,.135,vFace.z+.041*smoothstep(.23,.32,vFace.y));
-          diffuseColor.rgb=mix(diffuseColor.rgb,pigment*1.115,front);
-        }`);
-    }
     shader.vertexShader='varying float height;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',
       '#include <worldpos_vertex>\n height=(modelMatrix*vec4(transformed,1.)).y;');
     shader.fragmentShader='varying float height; uniform vec3 mist; uniform float uCut;\n'+shader.fragmentShader
@@ -127,9 +49,22 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
         }`)
       .replace('#include <opaque_fragment>',
       'outgoingLight=mix(outgoingLight,mist,.174*(1.-smoothstep(-4.35,-.64,height)));\n#include <opaque_fragment>');
+    kitten?.install(shader);
   };
   const solid=new T.Mesh(geometry,material);
   solid.castShadow=solid.receiveShadow=true;
+  if(kitten){
+    // The shadow map is rendered once, while eyes and whiskers move.
+    // Cast the smooth head silhouette to avoid a frozen outline on the face.
+    const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
+    depth.onBeforeCompile=shader=>{
+      shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
+        #include <project_vertex>
+        if(gl_VertexID>=${parts.muzzle[0]} && gl_VertexID<${parts.eyes[1]})gl_Position=vec4(2.,2.,2.,1.);
+      `);
+    };
+    solid.customDepthMaterial=depth;
+  }
   root.add(solid);
   const rotor=new T.Mesh(merge(blades()),material);
   rotor.position.set(0,4.157,.36);
@@ -166,7 +101,8 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
   clean();
   const anchors3D={
     pc:vec(0,2.31,1.54).applyMatrix4(anchors.pc),
-    pet:vec(-.4,.27,.34).applyMatrix4(anchors.pet),
+    pet:vec(-.41,.608,.37).applyMatrix4(anchors.pet),
+    purr:vec(0,.506,0).applyMatrix4(anchors.head),
     game:vec(0,.12,.27).applyMatrix4(anchors.game),
     mail:vec(0,1.18,.54).applyMatrix4(anchors.mail),
     fan:vec(0,4.16,.51).applyMatrix4(anchors.fan),
@@ -209,7 +145,8 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
     ready=false;view=false;
     cancelAnimationFrame(animId);
     ob.disconnect();inView.disconnect();theme.disconnect();coverObserver.disconnect();
-    coatMap.value.dispose();map.value.dispose();renderer.dispose();
+    solid.customDepthMaterial?.dispose();
+    renderer.dispose();
   },{once:true});
   const color=new T.Color();
   const mix=(c,a,b,f)=>c.set(a).lerp(color.set(b),f);
@@ -246,11 +183,7 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
     camera.left=-span*state.cx;camera.right=camera.left+span;
     camera.zoom=1;
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
-    const pet=state.patAt==null||isStill?0:Math.max(0,1-(now-state.patAt)/1300);
-    const happy=pet*Math.sin((1-pet)*Math.PI*2.4);
-    const phase=(t+1.1)%5.8;
-    blink.value=isStill?0:Math.max(Math.exp(-(((phase-.18)/.087)**2)),Math.min(1,pet*2,(1-pet)*7));
-    catMotion.value.set(.014*sin(t*2.14),happy,.039*sin(t*1.67)+happy*.196);
+    kitten?.update(t,now,state,isStill);
     rotor.rotation.z=.47-t*.608;
     for(const [i,item] of flotsam.entries()) item.m.position.y=item.y+.118*sin(t*.62+i*4);
     drift.position.y=.127*sin(t*.85);
@@ -280,6 +213,12 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
     hit(x,y) {
       ray.setFromCamera(new T.Vector2(x/W*2-1,1-y/H*2),camera);
       let hit;
+      // The face gets a forgiving touch target. Elsewhere accept the actual
+      // visible kitten (including its tail) and leave the screen clickable.
+      if(kitten&&ray.ray.distanceToPoint(anchors3D.pet.clone().add(root.position))<2.5){
+        hit=ray.intersectObject(solid,false)[0]||null;
+        if(hit&&hit.face.a>=parts.body[0]&&hit.face.a<parts.tail[1])return 'pet';
+      }
       const threshold={pet:.81,game:.96,mail:.843,fan:1.59,pc:2.03,camp:1.09};
       for(const id of ['pet','mail','game','fan','camp','pc']) {
         const pos=anchors3D[id].clone().add(root.position);
