@@ -657,6 +657,19 @@ body:not(.interactive) #world{visibility:hidden}
 .tour-card .apps button{flex:1;padding-inline:3px;font-size:clamp(.76rem,1.02vw,.93rem);white-space:nowrap;min-height:36px}
 .tour-card .pet-card{display:grid;gap:20px}
 .tour-card .pet-bio p:not(.eyebrow){margin:5px 0 0}
+.pet-tricks{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;border-radius:15px;background:#7196d422;padding:4px}
+.pet-tricks button{padding:7px 2px;font-size:.83rem;line-height:1.4;font-weight:570;border-radius:11px;color:var(--sub);transition:background .2s,color .2s,box-shadow .2s}
+.pet-tricks button:hover{background:#87aeed29}
+.pet-tricks [aria-pressed=true]{background:var(--nav);color:var(--accent);box-shadow:0 2px 7px #10265016}
+@media (max-width:780px),(max-width:1200px) and (max-aspect-ratio:11/10),(max-height:570px){
+  .pet-tricks{grid-column:1/-1;margin:2px 0 4px}
+  .pet-tricks button{font-size:.77rem;padding:6px 0}
+}
+@media (max-height:650px){
+  .tour-card:has(.pet-card){padding-block:10px}
+  .tour-card .entry.pet-card{row-gap:4px}
+  .pet-tricks{margin:0}
+}
 .pet-controls,.cat-prints{display:flex;align-items:center}
 .pet-controls{gap:clamp(10px,1.6vw,26px);flex-wrap:wrap}
 .pet-controls button{white-space:nowrap}

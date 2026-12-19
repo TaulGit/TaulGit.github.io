@@ -1,4 +1,4 @@
-import { prepare } from './prepare.js?v=ty2';
+import { prepare } from './prepare.js?v=ty3';
 import { showOverlay } from './overlays.js';
 const revision=new URL(import.meta.url).search;
 const $=(q,el=document)=>el.querySelector(q);
@@ -123,6 +123,7 @@ let smileTimer;
 function petTangyuan(){
   const session=world,state=session.state;
   clearTimeout(smileTimer);
+  state.trick=null;
   state.patAt=performance.now();
   state.petSmile=true;
   session.invalidate();
@@ -216,7 +217,7 @@ const scenes={
   camp:{name:'关于我',en:'05 / Campsite',yaw:2.99,pitch:.22,zoom:2.56,target:[-.51,.91,-2.42],
     text:'廖望，福州大学本科，杭州电子科技大学硕士在读。',links:[['关于我','#about'],['实习经历','#experience']]},
   pet:{name:'汤圆',en:'06 / Tangyuan',yaw:-.18,pitch:.188,zoom:3.99,target:[.018,4.32,.41],
-    text:'我养的美短起司小公猫。'}
+    text:'美短起司小男孩'}
 };
 let recording,productImage,advanceScreen,stopPocket;
 let world,entered=false,spot='',prior,pointer=null,velocity=0,hover='',hoverTime=0;
@@ -301,6 +302,8 @@ function focusOn(key=''){
   stopPocket?.();stopPocket=null;
   const scene=scenes[key];
   spot=key;
+  world.state.petFocus=key==='pet';
+  world.state.onTrick=null;
   canvas.setAttribute('aria-label',key==='pet'?'拖动旋转汤圆，方向键调整视角，回车或空格摸摸汤圆':canvasLabel);
   advanceScreen=null;world.state.display=null;
   body.classList.toggle('focused',!!key);
@@ -317,8 +320,13 @@ function focusOn(key=''){
     entry.classList.add('pet-card');
     const album=['蹲坐','抬头','午睡'];
     entry.innerHTML=`
-      <div class="pet-bio"><p class="eyebrow">06 / Tangyuan</p><h2>汤圆</h2><p>我家的美短起司小公猫。</p></div>
+      <div class="pet-bio"><p class="eyebrow">06 / Tangyuan</p><h2>汤圆</h2><p>美短起司小男孩</p></div>
       <div class="cat-prints">${album.map((name,i)=>`<button type="button" aria-haspopup="dialog" aria-label="看汤圆的照片，${name}"><img src="assets/studio/tangyuan-${i}.webp" alt="汤圆 · ${name}" width="108" height="108"></button>`).join('')}</div>
+      <div class="pet-tricks" role="group" aria-label="汤圆的小动作">
+        <button type="button" data-trick="sleep" aria-pressed="false">打个盹</button>
+        <button type="button" data-trick="stretch" aria-pressed="false">伸懒腰</button>
+        <button type="button" data-trick="lick" aria-pressed="false">舔爪子</button>
+      </div>
       <div class="pet-controls"><button class="pill primary" id="pet">${icon('Heart')}摸摸汤圆</button>
       <button class="text-link" id="close-up" type="button" aria-pressed="false">看正脸 ${icon('ArrowUpRight')}</button></div>`;
     for(const button of all('.cat-prints button',entry)){
@@ -327,6 +335,14 @@ function focusOn(key=''){
         showKitten(source.src,source.alt);
       };
     }
+    const tricks=all('[data-trick]',entry);
+    world.state.onTrick=name=>{
+      for(const b of tricks)b.setAttribute('aria-pressed',String(b.dataset.trick===name));
+    };
+    for(const b of tricks)b.onclick=()=>{
+      world.state.trick=b.dataset.trick;
+      world.state.patAt=null;world.state.petSmile=false;world.invalidate();
+    };
     const close=$('#close-up',entry);
     close.onclick=()=>{
       const near=close.getAttribute('aria-pressed')==='false';
@@ -398,6 +414,7 @@ function exit() {
   body.classList.remove('immersed','focused');
   canvas.setAttribute('aria-label',canvasLabel);
   $('.reading').inert=false;header.inert=false;
+  world.state.petFocus=false;world.state.onTrick=null;
   tour.hidden=true;spot='';world.state.display=null;advanceScreen=null;panel.replaceChildren();reset();
   Object.assign(world.state,{frame:1,cx:.5,cy:.5,zoom:.956,yaw:0,pitch:.366});
   world.state.target.set(...goal.target);goal.yaw=0;world.resize();
@@ -457,6 +474,7 @@ function frame(state,dt,still) {
 
 let islandSession;
 function bindWorld(signal) {
+  world.state.autoPet=true;
   canvas.tabIndex=0;
   signal.addEventListener('abort',()=>{
     $('#pause').onclick=null;
@@ -467,6 +485,7 @@ function bindWorld(signal) {
   const local=e=>{const rect=canvas.getBoundingClientRect();return [e.clientX-rect.left,e.clientY-rect.top]};
   function pause(paused) {
     world.state.active=!paused;
+    world.state.cursor=null;
     body.classList.toggle('paused',paused);
     $('#pause').setAttribute('aria-pressed',paused);
     label($('#pause'),paused?'播放动画':'暂停动画');
@@ -548,9 +567,16 @@ function bindWorld(signal) {
     const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
     zoomTo(goal.zoom*Math.exp(-clamp(pixels,-130,130)*.00164));
   },{passive:false,signal});
-  canvas.onpointerleave=()=>{setHover('');world.invalidate()};
+  const relax=()=>{world.state.cursor=null;setHover('');world.invalidate()};
+  canvas.onpointerleave=relax;
+  window.addEventListener('blur',relax,{signal});
   window.addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch'||reduce.matches||!world.state.active||scrollY>innerHeight)return;
+    if(e.pointerType==='touch'||reduce.matches||!world.state.active||(!entered&&scrollY>innerHeight))return;
+    if(e.target===canvas&&!pointer&&!comparing){
+      const [x,y]=local(e);
+      world.state.cursor={x,y};
+      world.state.mouseAt=performance.now();
+    }else world.state.cursor=null;
     const center=spot==='pet'?world.state.cx:.62;
     world.state.x=clamp((e.clientX/innerWidth-center)*2,-1,1);
     world.state.y=clamp((e.clientY/innerHeight-.44)*2,-1,1);
@@ -602,7 +628,7 @@ function staticPet(){
   if(location.hash!=='#island-pet'||$('dialog[open]'))return;
   // A direct link should still show Tangyuan when WebGL is unavailable.
   history.replaceState(null,'','#top');
-  showKitten('assets/sky/kitten.webp'+revision,'汤圆 · 我家的美短起司小公猫');
+  showKitten('assets/sky/kitten.webp'+revision,'汤圆 · 美短起司小男孩');
   history.replaceState(history.state,'','#island-pet');
 }
 function staticView(){

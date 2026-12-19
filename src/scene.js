@@ -103,6 +103,7 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
     pc:vec(0,2.31,1.54).applyMatrix4(anchors.pc),
     pet:vec(-.41,.608,.37).applyMatrix4(anchors.pet),
     purr:vec(0,.506,0).applyMatrix4(anchors.head),
+    eyes:vec(0,-.025,.418).applyMatrix4(anchors.head),
     game:vec(0,.12,.27).applyMatrix4(anchors.game),
     mail:vec(0,1.18,.54).applyMatrix4(anchors.mail),
     fan:vec(0,4.16,.51).applyMatrix4(anchors.fan),
@@ -148,7 +149,7 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
     solid.customDepthMaterial?.dispose();
     renderer.dispose();
   },{once:true});
-  const color=new T.Color();
+  const color=new T.Color(),projectedEyes=vec();
   const mix=(c,a,b,f)=>c.set(a).lerp(color.set(b),f);
   function draw(now) {
     animId=0;
@@ -183,6 +184,18 @@ export async function mount(stage,canvas,onFrame=()=>{},prepared,signal) {
     camera.left=-span*state.cx;camera.right=camera.left+span;
     camera.zoom=1;
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    // Resolve the gaze in the active camera, even when the island is panned,
+    // zoomed, or shown in the small home-page viewport.
+    state.proximity=0;
+    if(state.cursor&&!isStill){
+      projectedEyes.copy(anchors3D.eyes).add(root.position).project(camera);
+      const pixel=W/span,scale=Math.max(38,.64*pixel);
+      const dx=state.cursor.x-(projectedEyes.x+1)*W/2,dy=(1-projectedEyes.y)*H/2-state.cursor.y;
+      const dist=Math.hypot(dx,dy),full=Math.max(98,1.42*scale);
+      state.proximity=1-T.MathUtils.smoothstep(dist,full,full*1.87);
+      state.lookX=dx/Math.max(scale,dist);
+      state.lookY=dy/Math.max(scale,dist);
+    }
     kitten?.update(t,now,state,isStill);
     rotor.rotation.z=.47-t*.608;
     for(const [i,item] of flotsam.entries()) item.m.position.y=item.y+.118*sin(t*.62+i*4);

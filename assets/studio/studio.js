@@ -50,6 +50,7 @@ for(const group of many('[data-switch]')){
   const panels=buttons.map(btn=>document.getElementById(btn.getAttribute('aria-controls')));
   function switchTo(i){
     toggle(buttons,i);
+    if(group.classList.contains('tools-panel'))group.dataset.skill=panels[i].id.slice(5);
     panels.forEach((panel,index)=>{panel.hidden=index!==i});
   }
   buttons.forEach((button,i)=>{
@@ -61,6 +62,22 @@ for(const group of many('[data-switch]')){
       buttons[next].focus();switchTo(next);
     });
   });
+}
+// The examples are illustrations of the methods, all available offline.
+for(const button of many('.skill-sample')){
+  const lines=many('.sample-line',button);
+  let i=0;
+  const label=button.getAttribute('aria-label');
+  function select(index){
+    i=index;
+    lines.forEach((line,n)=>{line.hidden=n!==index});
+    button.setAttribute('aria-label',label+'，当前为'+lines[i].textContent);
+  }
+  button.onclick=()=>select((i+1)%lines.length);
+  select(0);
+}
+for(const frame of many('.edit-strip button')){
+  frame.onclick=()=>project('taul',null,Number(frame.dataset.time));
 }
 // Keep native image fallback for script-free requests. Where a section is
 // opened directly, release its heavier images just before they enter view.
@@ -164,10 +181,10 @@ function setRate(video,rate){
   video.defaultPlaybackRate=rate;
   video.playbackRate=rate;
 }
-function project(id,player=null){
-  showOverlay(projector,()=>loadFilm(id,player));
+function project(id,player=null,start=0){
+  showOverlay(projector,()=>loadFilm(id,player,start));
 }
-function loadFilm(id,player){
+function loadFilm(id,player,start=0){
   const f=films[id];returnPlayer=player;
   projector.classList.toggle('portrait-film',!f.repo&&id!=='taul');
   one('strong',projector).textContent=f.name;
@@ -176,7 +193,7 @@ function loadFilm(id,player){
   if(id!=='taul')big.poster=poster(id);else big.removeAttribute('poster');
   setRate(big,player?.defaultPlaybackRate||1);
   big.src=movie(id);
-  if(player)big.currentTime=player.currentTime;
+  if(player||start)big.currentTime=player?player.currentTime:start;
   big.play().catch(()=>{});
 }
 projector.addEventListener('close',()=>{

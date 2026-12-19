@@ -114,6 +114,19 @@ function expression(head){
   tag(muzzle,'muzzle');
 }
 
+// A shallow groove down the centre and a rounded pink tip. In the rest
+// pose the entire tongue sits behind the muzzle.
+function tongue(head){
+  const mesh=surface(head,0xffffff,28,14,(u,v)=>{
+    const a=(u-.5)*tau,t=sin((v-.5)*pi),r=Math.sqrt(Math.max(0,1-t*t));
+    const x=sin(a)*r,z=cos(a)*r;
+    return [x*.042,-.207+t*.066,.444+.017*z-.004*Math.exp(-x*x*60)*Math.max(0,z)-.019*t*t];
+  });
+  const root=new Color(0xc44469);
+  tint(mesh,28,14,(c,u,v)=>c.set(0xff8997).lerp(root,v*v*.84));
+  mesh.part='tongue';
+}
+
 function paw(g,k){
   const x=-.42+k*.284;
   surface(g,milk,68,26,(u,v)=>{
@@ -151,6 +164,7 @@ export function cat(parent){
   skull(head);
   for(const k of sides)ear(head,k);
   expression(head);
+  tongue(head);
   eyes(head);
   curledTail(g);
   return g;

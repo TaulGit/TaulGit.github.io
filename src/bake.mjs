@@ -16,9 +16,10 @@ for(const [key,data] of Object.entries(geometry.attributes)){
   if(value>=0)throw Error('Invalid '+key+' at vertex '+Math.floor(value/data.itemSize));
 }
 console.log(count, 'vertices,',indices.length/3,'triangles');
-// The domed eyes change shape during a blink. Baking them as occluders
+// The tongue retracts and the eyes close. Baking them as occluders
 // would leave dark sockets behind when the pupils close.
-const [eyeStart,eyeEnd]=geometry.userData.parts?.eyes??[0,0];
+const {tongue,eyes}=geometry.userData.parts||{};
+const eyeStart=tongue?.[0]??0,eyeEnd=eyes?.[1]??0;
 const N=768, total=96, density=sight?105:64;
 const x=new Float32Array(count), y=x.slice(),z=x.slice(), depth=new Float32Array(N*N);
 const visible=x.slice(), weight=x.slice();
