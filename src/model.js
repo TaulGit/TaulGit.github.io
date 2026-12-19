@@ -11,7 +11,7 @@ export function makeModel() {
   extras(root);
   const geometry=merge(root);
   const anchors={};
-  for (const [key,item] of Object.entries({pc,pet,fan,mail,game}))
+  for (const [key,item] of Object.entries({pc,pet,head:pet.userData.head,fan,mail,game}))
     anchors[key]=item.matrixWorld.clone();
   clean();
   return {geometry,anchors};

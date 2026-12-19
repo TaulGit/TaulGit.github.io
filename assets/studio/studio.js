@@ -35,14 +35,14 @@ for(const id of ['lightbox','projection']){
   one('button',modal).onclick=()=>modal.close();
   modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 }
-for(const button of many('.portrait button[aria-haspopup=dialog]'))button.onclick=()=>{
+for(const button of many('.portrait button[aria-haspopup=dialog], .honor-shot'))button.onclick=()=>{
   const modal=one('#lightbox'),img=one('img',modal),source=one('img',button);
   const formal=button.classList.contains('id-photo');
   modal.classList.remove('desk-fullscreen');
-  modal.setAttribute('aria-label',formal?'廖望的证件照':'Taul 的头像');
+  modal.setAttribute('aria-label',button.dataset.photo||(formal?'廖望的证件照':'Taul 的头像'));
   img.classList.remove('zoom');img.onclick=null;
   img.src=formal?'assets/studio/taul.webp':source.src;img.alt=source.alt;
-  one('p',modal).textContent=formal?'廖望 · Taul':'Taul';
+  one('p',modal).textContent=button.dataset.photo||(formal?'廖望 · Taul':'Taul');
   showOverlay(modal);
 };
 for(const group of many('[data-switch]')){

@@ -1,3 +1,4 @@
+import { Color, Float32BufferAttribute } from 'three';
 import { pi,tau,sin,cos,group,box,cyl,ball,path,rod,surface } from './shapes.js';
 
 const bone=0xfff1ce, sand=0xd7bf9b, ivory=0xfff8df, graphite=0x2a3140, slate=0x474a52, coral=0xff5423;
@@ -89,33 +90,148 @@ export function computer(world) {
   return g;
 }
 
+// Tangyuan's coat is painted in local coordinates, before the island is batched.
+// Local detail for the face is applied in the scene shader.
 export function cat(parent) {
   const g=group(parent,.16,3.819,.72,.24);
-  const apricot=0xff8d2c, ginger=0xcc4b1c, white=0xffedcc;
-  ball(g,apricot,.208,.238,-.04,.766,.392,.429,24);
-  for(let i=0;i<3;i++) {
-    const x=.22+i*.187;
-    path(g,ginger,[[x,.321,.331-i*.026],[x+.022,.496-i*.018,.273-i*.009],[x-.032,.607-i*.021,.024]],.038,9);
+  const snow=0xfffaf4,silver=0x93969e,pewter=0x70747e,ink=0x333643,black=0x242333;
+  function coat(part,paint) {
+    // ball() shares its geometry with every other sphere of the same resolution.
+    const geo=part.geometry=part.geometry.clone();
+    const pos=geo.attributes.position,uv=geo.attributes.uv;
+    const rgb=new Float32Array(pos.count*3),tone=new Color();
+    // Integrate pigment at the edges of each marking to avoid jagged stripes.
+    const shades=new Map(),sample=(x,y,z,u)=>{
+      const key=paint(x,y,z,u);
+      if(!shades.has(key))shades.set(key,new Color(key));
+      return shades.get(key);
+    };
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),u=uv?.getX(i);
+      if(geo.type==='SphereGeometry'){
+        tone.setRGB(0,0,0);
+        for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)tone.add(sample(x+a*.028,y+b*.027,z,u));
+        tone.multiplyScalar(1/9).toArray(rgb,3*i);
+      }else sample(x,y,z,u).toArray(rgb,3*i);
+    }
+    geo.setAttribute('color',new Float32BufferAttribute(rgb,3));
+    return part;
   }
-  ball(g,white,.029,.125,.292,.32,.143,.174,16);
-  const head=group(g,-.443,.307,.25,-.081,0,.077);
-  for(const k of [-1,1]) {
-    const ear=group(head,k*.252,.285,-.037,0,0,-k*.28);
-    cyl(ear,apricot,0,.025,0,.028,.358,.198,3).rotation.y=pi;
-    cyl(ear,0xf77864,0,.024,.053,.009,.224,.12,3).rotation.y=pi;
+  const torso=coat(ball(g,0xffffff,.206,.273,-.061,.767,.423,.439,92),(x,y,z)=>{
+    if(y<-.36+.105*sin(x*7)||x<-.49+.12*y)return snow;
+    const r=Math.hypot((x-.38)*1.68,(y-.21)*1.14);
+    if(y>.76&&Math.abs(z)<.34+.054*cos(16*x))return ink;
+    if(r<.22||r>.41&&r<.68)return ink;
+    if(x<.03&&cos(23*x+2.1*y)>.018||x>.68&&sin(x*30-2*y)>.05)return ink;
+    return y<.12?silver:pewter;
+  });
+  const bib=group(g);
+  ball(bib,snow,-.286,.224,.229,.525,.338,.311,42);
+  // A white bib and two paws folded over the lip of the monitor.
+  for(const k of [-1,1]){
+    const x=-.391+k*.265;
+    // A single continuous forepaw. Three shallow grooves wrap over the toes.
+    surface(bib,snow,58,27,(u,v)=>{
+      const a=(u-.5)*tau,lat=(v-.5)*pi;
+      const t=sin(a)*cos(lat),f=cos(a)*cos(lat),h=sin(lat);
+      const pads=Math.exp(-(((Math.abs(t)-.47)/.074)**2))+Math.exp(-((t/.066)**2));
+      const seam=pads*Math.max(0,f-.26);
+      return [x+.154*t-.027*k*f,.091+.116*h-.018*f-.014*seam,.53+.217*f-.026*seam];
+    });
   }
-  ball(head,apricot,0,0,0,.432,.349,.351,24);
-  for(const k of [-1,1]) {
-    ball(head,white,.084*k,-.116,.292,.121,.094,.063,14);
-    path(head,graphite,[[k*.088,.03,.337],[k*.155,-.015,.326],[k*.246,.032,.293]],.018,9);
-    ball(head,0xfa6b38,k*.252,-.058,.277,.061,.033,.02);
-    ball(g,white,-.39+k*.279,.075,.532,.147,.111,.209,14);
+  // Front portrait registered in a 600 unit square. One unit = 1/518 model
+  // units. Preserve the different left/right brows and off-centre nose.
+  bib.traverse(item=>{item.part='bib'});
+  const head=group(g,-.425,.53,.302,-.216,-.051,.15);
+  g.userData.head=head;
+  const shell=group(head);
+  const bell=(x,y,w,h)=>Math.exp(-((x/w)**2+(y/h)**2));
+  const relief=(x,y)=>{
+    const a=Math.abs(x-.003);
+    const r=Math.hypot((a-.182)/.083,(y-.001)/.071);
+    const muzzle=Math.abs(x-.018);
+    return .055*bell(x-.013,y+.094,.066,.151)      // bridge
+      +.065*bell(x-.019,y+.181,.070,.049)           // nose leather
+      +.057*bell(muzzle-.078,y+.215,.087,.068)      // whisker pads
+      +.053*bell(x-.015,y+.303,.154,.06)            // chin
+      +.028*bell(a-.307,y+.028,.123,.138)           // cheekbones
+      +.023*bell(a-.207,y-.096,.14,.047)
+      +.053*Math.exp(-r*r*1.33)-.012*Math.exp(-((r-1)**2)/.055)
+      -.007*bell(muzzle,y+.257,.011,.038);
+  };
+  function cranium(u,v){
+    const a=(u-.5)*tau,h=(v-.5)*pi,level=sin(h);
+    const x=-.019+.454*sin(a)*cos(h)*(1-.044*level+.038*Math.cos(5*level));
+    const y=.002+.395*level;
+    const z=.384*cos(a)*cos(h)+.129*Math.max(0,-level);
+    return [x,y,z+relief(x,y)*Math.max(0,Math.min(1,cos(a)*3))];
   }
-  ball(head,0x60392b,0,-.072,.359,.048,.034,.031);
-  for(let i=-1;i<=1;i++) ball(head,ginger,i*.088,.27,.172,.03,.061,.047);
-  // Curled, striped tail.
-  path(g,apricot,[[.77,.28,.091],[.996,.184,.432],[.882,.093,.81],[.861,-.123,1.01],[.912,-.328,1.065],[1.119,-.377,1.12]],.105,26,12);
-  ball(g,white,1.106,-.374,1.12,.131,.109,.108,14);
-  for (const [x,y,z] of [[.86,-.091,.99],[.88,-.236,1.04]]) cyl(g,ginger,x,y,z,.109,.068,.109,14).rotation.x=-.4;
+  const skin=surface(shell,0xffffff,144,92,cranium);
+  coat(skin,(x,y,z)=>{
+    if(y<-.19||y<.146&&Math.abs(x)<.113-y*.46&&z>0)return snow;
+    if(z<.05)return y<-.109?snow:Math.cos(33*x-3*y)>.06?ink:pewter;
+    return y<-.126?snow:Math.abs(y+.021)<.034?ink:silver;
+  });
+  // Hollow, cupped pinnae with thick helices and a second surface at the back.
+  for(const k of [-1,1]){
+    const pinna=(s,v)=>{
+      const width=.172*Math.pow(Math.max(0,1-v),.68)+.006;
+      const x=-.015+k*(.252+.189*v+.027*sin(v*pi))+s*width;
+      const y=.116+.451*v-.03*s*s*(1-v);
+      const z=.103-.006*v+(.082*s*s-.018*Math.cos(s*4.3)-.017)*(1-v)+.035*(1-v)*(1-v);
+      return [x,y,z];
+    };
+    surface(shell,pewter,38,24,(u,v)=>{
+      const s=cos(u*tau),p=pinna(s,v);
+      p[2]-=Math.max(0,sin(tau*u))*(.066+.114*(1-v))*Math.sqrt(1-v);
+      return p;
+    });
+    // Fine down at the ear rim.
+    for(let i=0;i<14;i++){
+      const t=.256+.038*i,s=-k*.86;
+      const [x,y,z]=pinna(s,t);
+      path(head,0xe7dcce,[[x,y,z],[x+.026*k,y+.014,z+.023],[x+.052*k,y+.039-.012*cos(i*7),z+.021]],.0012,4,3);
+    }
+  }
+  // Individually tapered vibrissae. These are real curved surfaces, so they
+  // remain readable in profile and in the untextured construction view.
+  function whisker(x,y,z,k,l,rise,d){
+    surface(head,0xfff6e7,4,11,(s,v)=>{
+      const w=.0019*(1-.93*v);
+      return [x+k*v*l,y+rise*v-.045*v*v+w*cos(s*tau),z+d*v-.094*v*v+k*w*sin(s*tau)];
+    });
+  }
+  const glints=group(head);
+  for(const k of [-1,1]){
+    for(let n=0;n<9;n++){
+      const f=n/8;
+      whisker(.016+k*(.103+.026*sin(n*4)), -.20-.046*f, .372-.016*f,k,.33+.063*cos(n*4.41),.091-.141*f,.068+.041*sin(n*5));
+    }
+    for(let n=0;n<3;n++)whisker(.198*k,.106+.012*n,.309,k,.14+n*.024,.159-.022*n,.075);
+    // Punctate corneal catchlights, above the curved iris.
+    const x=k<0?-.18:.184;
+    for(const [dx,dy,r] of [[-.016,.029,.0076],[.005,.018,.0036]]){
+      const px=x+dx,base=.384*Math.sqrt(1-((px+.021)/.458)**2-((dy-.013)/.407)**2);
+      const dot=ball(glints,0xffffff,px,dy,base+relief(px,dy)+.003,r,r,r*.58,9);
+      dot.part='glint';
+    }
+  }
+  shell.traverse(item=>{item.part='fur'});
+  const tail=coat(path(g,0xffffff,[[.77,.28,.091],[.996,.184,.432],[.882,.093,.81],[.861,-.123,1.01],[.912,-.328,1.065],[1.119,-.377,1.12]],.112,84,20),
+    (x,y,z,t)=>t>.879||cos(32*t+sin(21*x+y*15)*.63)>-.22?black:pewter);
+  const tip=ball(g,black,1.111,-.375,1.12,.113,.112,.113,18);
+  // Overlapping little guard hairs soften the outline of the bib and flanks.
+  for(let i=0;i<440;i++){
+    const a=2.399963*i, h=Math.asin((i+.5)/220-1),x=sin(a)*cos(h),y=sin(h),z=cos(a)*cos(h);
+    if(y<-.46||z<-.18)continue;
+    const px=.206+.767*x,py=.273+.423*y,pz=-.061+.439*z;
+    const fur=y<-.27||x<-.48?snow:Math.cos(49*a)>0?pewter:ink;
+    const len=.017+.014*Math.sin(349*i);
+    rod(g,fur,[px,py,pz],[px+.045+len*x,py-.018+len*y,pz+len*z],.00156,.00012,3);
+  }
+  torso.part='body';
+  head.traverse(item=>{if(!item.part)item.part='trim'});
+  tail.part='tail';
+  tip.part='tail';
   return g;
 }

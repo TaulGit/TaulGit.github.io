@@ -644,3 +644,44 @@ body:not(.interactive) #world{visibility:hidden}
  .build-tools{bottom:6px;padding-block:3px}
  .build-tools button,.build-tools .pill{height:33px}
 }
+
+/* Tangyuan's contact sheet and two camera distances. */
+.tour-card .apps{width:100%;flex-wrap:nowrap}
+.tour-card .apps button{flex:1;padding-inline:3px;font-size:clamp(.76rem,1.02vw,.93rem);white-space:nowrap;min-height:36px}
+.tour-card .pet-card{display:grid;gap:20px}
+.tour-card .pet-bio p:not(.eyebrow){margin:5px 0 0}
+.pet-controls,.cat-prints{display:flex;align-items:center}
+.pet-controls{gap:clamp(10px,1.6vw,26px);flex-wrap:wrap}
+.pet-controls button{white-space:nowrap}
+.tour-card .pet-controls .text-link{margin:0;font-size:.89rem;min-height:39px;gap:4px}
+.cat-prints{gap:7px}
+.cat-prints button{display:block;flex:1;border:4px solid #fff;box-shadow:0 4px 13px #09244d21;border-radius:14px;overflow:hidden;transform:rotate(-4deg);transition:transform .35s;cursor:zoom-in}
+.cat-prints button:nth-child(2){transform:translateY(3px) rotate(2deg)}
+.cat-prints button:nth-child(3){transform:rotate(5deg)}
+.cat-prints img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.cat-prints button:is(:focus-visible,:hover){transform:translateY(-5px) rotate(0) scale(1.09);z-index:1}
+@media (max-width:1150px),(max-height:650px){
+ .tour-card .pet-controls .pill{padding-inline:12px;font-size:.82rem}
+ .tour-card .pet-controls .text-link{font-size:.8rem}
+ .pet-controls{gap:13px}
+ .tour-card .pet-card{gap:13px}
+}
+@media (max-width:780px),(max-width:1200px) and (max-aspect-ratio:11/10),(max-height:570px){
+ .tour-card .pet-card{grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+ .pet-bio .eyebrow{display:none}
+ .pet-card .pet-bio h2{font-size:1.4rem}
+ .pet-card .pet-bio p:not(.eyebrow){font-size:.8rem;margin:2px 0 4px}
+ .pet-controls{grid-column:1/-1;gap:19px}
+ .cat-prints{gap:0}
+ .cat-prints button{flex:0 0 auto;width:clamp(41px,11vw,64px);border-width:2px;border-radius:9px;margin-left:-3px}
+ .tour-card .apps button{min-height:30px}
+}
+@media (max-width:374px),(max-height:400px) and (orientation:landscape){
+ .tour-card .pet-card{column-gap:5px}
+ .pet-card .pet-bio p:not(.eyebrow){font-size:.72rem}
+ .cat-prints button{width:37px}
+}
+
+body{isolation:isolate}
+#contours{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+@media print{#contours{display:none}}

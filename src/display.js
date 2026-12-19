@@ -3,7 +3,14 @@ export function drawDisplay(c,display) {
   if(display.image) {
     c.fillStyle='#e8eeff';c.fillRect(0,0,768,564);
     const h=display.image.height/display.image.width*768;
-    c.drawImage(display.image,0,(564-h)/2,768,h);
+    if(h>880){
+      c.fillStyle='#d8ebff';c.fillRect(0,0,768,564);
+      c.fillStyle='#163663';c.textAlign='left';c.font='bold 61px "Microsoft YaHei",sans-serif';
+      c.fillText('出差助手',57,216);
+      c.font='32px "Microsoft YaHei",sans-serif';
+      c.fillText('计划  ·  进展  ·  报告',60,287);
+      c.drawImage(display.image,430,22,520*768/h,520);
+    }else c.drawImage(display.image,0,(564-h)/2,768,h);
     return;
   }
   const {record,step}=display;

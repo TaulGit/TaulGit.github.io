@@ -175,8 +175,8 @@ const tour=$('.tour'), panel=$('.tour-card'), hint=$('.hint');
 const wide=()=>matchMedia('(min-width:781px) and (min-aspect-ratio: 11/10), (min-width:1201px), (max-height:570px) and (orientation:landscape)').matches;
 const scenes={
   pc:{name:'AI 作品集',en:'01 / Desktop',yaw:-.34,pitch:.18,zoom:2.29,target:[-.38,2.43,.42],
-    text:'规划一次旅行，或把剧本做成漫剧。',
-    links:[['RouteAI 回放','portfolio/routeai.html#recording'],['Doopoo','#doopoo']]},
+    text:'从漫剧创作到出差和旅行规划。',
+    links:[['Doopoo','#doopoo'],['出差助手','#assistant'],['RouteAI 回放','portfolio/routeai.html#recording']]},
   game:{name:'游戏放映厅',en:'02 / Arcade',yaw:.443,pitch:.25,zoom:4.65,target:[-3.023,1.031,.82],
     text:'从《界线》开始，看看我做的四款游戏。',
     links:[['实机放映厅','#games'],['去星匣试玩','https://game.virtualoverapp.com/user/46900']]},
@@ -185,8 +185,8 @@ const scenes={
   mail:{name:'联系我',en:'04 / Mailbox',yaw:-.19,pitch:.18,zoom:3.08,target:[2.77,1.03,1.73]},
   camp:{name:'关于我',en:'05 / Campsite',yaw:2.99,pitch:.22,zoom:2.56,target:[-.51,.91,-2.42],
     text:'廖望，福州大学本科，杭州电子科技大学硕士在读。',links:[['关于我','#about'],['实习经历','#experience']]},
-  pet:{name:'橘猫的午休',en:'06 / Cat nap',yaw:-.18,pitch:.188,zoom:3.69,target:[-.15,4.19,.41],
-    text:'嘘，小家伙正趴在显示器上睡觉。'}
+  pet:{name:'汤圆',en:'06 / Tangyuan',yaw:-.18,pitch:.188,zoom:4.12,target:[-.15,4.32,.41],
+    text:'我养的美短起司小公猫。'}
 };
 let recording,productImage,advanceScreen,stopPocket;
 let world,entered=false,spot='',prior,pointer=null,velocity=0,hover='',hoverTime=0;
@@ -197,7 +197,7 @@ const zoomIn=$('#zoom-in'),zoomOut=$('#zoom-out');
 function zoomTo(value){
   if(!world||!entered)return;
   const base=spot?scenes[spot].zoom:1;
-  const lo=spot?base*.72:.76,hi=spot?base*1.43:2.6;
+  const lo=spot?base*.72:.76,hi=spot==='pet'?9.25:spot?base*1.43:2.6;
   goal.zoom=clamp(value,lo,hi);
   zoomIn.disabled=goal.zoom>=hi;
   zoomOut.disabled=goal.zoom<=lo;
@@ -280,9 +280,35 @@ function focusOn(key=''){
   const actions=scene.links?.map(([text,href])=>
     `<a class="text-link" href="${href}" ${href.startsWith('https')?'target="_blank" rel="noopener noreferrer"':''}>${text}${icon('ArrowUpRight')}</a>`).join('');
   let content=key==='mail'?$('.contact-list',dialog).outerHTML:`<p>${scene.text}</p>${actions||''}`;
-  if(key==='pet')content+=`<button class="pill primary" id="pet">${icon('Heart')}摸摸猫</button>`;
   panel.innerHTML=`<div class="entry"><p class="eyebrow">${scene.en}</p><h2>${scene.name}</h2>${content}</div>`;
   const entry=$('.entry',panel);
+  if(key==='pet'){
+    entry.classList.add('pet-card');
+    const album=['蹲坐','抬头','午睡'];
+    entry.innerHTML=`
+      <div class="pet-bio"><p class="eyebrow">06 / Tangyuan</p><h2>汤圆</h2><p>我家的美短起司小公猫。</p></div>
+      <div class="cat-prints">${album.map((name,i)=>`<button type="button" aria-haspopup="dialog" aria-label="看汤圆的照片，${name}"><img src="assets/studio/tangyuan-${i}.webp" alt="汤圆 · ${name}" width="108" height="108"></button>`).join('')}</div>
+      <div class="pet-controls"><button class="pill primary" id="pet">${icon('Heart')}摸摸汤圆</button>
+      <button class="text-link" id="close-up" type="button" aria-pressed="false">看正脸 ${icon('ArrowUpRight')}</button></div>`;
+    for(const button of all('.cat-prints button',entry)){
+      button.onclick=()=>{
+        const modal=$('#lightbox'),img=$('img',modal),source=$('img',button);
+        modal.classList.remove('desk-fullscreen');
+        modal.setAttribute('aria-label',source.alt);
+        img.classList.remove('zoom');img.onclick=null;
+        img.src=source.src;img.alt=source.alt;
+        $('p',modal).textContent=source.alt;
+        showOverlay(modal);
+      };
+    }
+    const close=$('#close-up',entry);
+    close.onclick=()=>{
+      const near=close.getAttribute('aria-pressed')==='false';
+      close.setAttribute('aria-pressed',String(near));
+      close.innerHTML=near?icon('ArrowLeft')+' 看全身':'看正脸 '+icon('ArrowUpRight');
+      setGoal(near?{yaw:-.346,pitch:.083,zoom:7.42,target:[-.58,4.528,.489]}:scene);
+    };
+  }
   if(key==='fan'){
     const link=$('a',entry);
     link.insertAdjacentHTML('beforebegin','<button type="button" class="pill primary enter-graph" data-wander aria-haspopup="dialog">'+icon('Rotate3d')+' 3D 漫游</button>');
@@ -313,6 +339,7 @@ function focusOn(key=''){
   };
   if(key==='pc')showDesktop();
   if(key==='pet')$('#pet').onclick=()=>{
+    world.state.patAt=performance.now();world.invalidate();
     const [x,y]=world.project('pet');
     hearts(x,y);chime(659);chime(880,.146);
   };
@@ -602,8 +629,9 @@ async function showDesktop() {
   const desktop=$('.entry',panel);
   desktop.innerHTML=`
     <div class="apps" aria-label="电脑作品">
-      <button data-app="route" aria-pressed="true">RouteAI</button>
-      <button data-app="film" aria-pressed="false">Doopoo</button>
+      <button data-app="film" aria-pressed="true">Doopoo</button>
+      <button data-app="trip" aria-pressed="false">出差助手</button>
+      <button data-app="route" aria-pressed="false">RouteAI</button>
     </div>
     <div class="program"></div>`;
   const program=$('.program',desktop);
@@ -614,7 +642,7 @@ async function showDesktop() {
     ['校验约束','含休息共 345 分钟，预计 130 元。'],
     ['人工审核','暂停等用户确认，再从检查点继续。']
   ];
-  let mode='route',step=0;
+  let mode='film',step=0;
   const current=key=>desktop.isConnected&&mode===key;
   async function select(key) {
     mode=key;
@@ -647,8 +675,25 @@ async function showDesktop() {
       }catch{
         if(current(key))$('h2',program).textContent='离线记录未能载入';
       }
+    }else if(key==='trip'){
+      program.innerHTML=`<h2>出差助手</h2>
+        <p>出发前说计划，出差时记进展。回程一键整理成报告。</p>
+        <a class="text-link" href="#assistant">看三段演示 ${icon('ArrowUpRight')}</a>`;
+      $('a',program).onclick=e=>{
+        if(e.metaKey||e.ctrlKey)return;
+        e.preventDefault();
+        history.replaceState(null,'','#assistant');
+        exit();
+        $('#assistant').scrollIntoView();
+      };
+      const screen=new Image();
+      screen.src='assets/studio/plan.webp';
+      try{
+        await screen.decode();
+        if(current(key)){world.state.display={image:screen};world.invalidate()}
+      }catch{ /* Keep the direct link available. */ }
     }else{
-      program.innerHTML=`<h2>AI 漫剧平台</h2>
+      program.innerHTML=`<h2>Doopoo · AI 漫剧平台</h2>
         <p>参与漫剧创作平台全栈开发，上线后日均调用 500+ 次。</p>
         <a class="text-link" href="https://doopoo.ai/" target="_blank" rel="noopener noreferrer">访问产品 ${icon('ArrowUpRight')}</a>
         <a class="text-link" href="#doopoo">项目介绍 ${icon('ArrowUpRight')}</a>`;
@@ -669,5 +714,5 @@ async function showDesktop() {
     }
   }
   all('[data-app]',desktop).forEach(button=>button.onclick=()=>select(button.dataset.app));
-  select('route');
+  select('film');
 }

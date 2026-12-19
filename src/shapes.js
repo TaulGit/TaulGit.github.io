@@ -81,12 +81,16 @@ export function merge(root) {
   root.updateMatrixWorld(true);
   const inverse=root.matrixWorld.clone().invert(), matrix=new T.Matrix4(), normalMatrix=new T.Matrix3();
   const xyz=vec(),norm=vec(),color=new T.Color(), baked=new T.Color();
-  const pos=[], normals=[], colors=[], indices=[];
+  const pos=[], normals=[], colors=[], indices=[],parts={};
   root.traverse(o=>{
     if(!o.geometry) return;
     matrix.multiplyMatrices(inverse,o.matrixWorld);
     normalMatrix.getNormalMatrix(matrix);
     const {position:v,normal:n,color:vc}=o.geometry.attributes, a=pos.length/3;
+    if(o.part){
+      const range=parts[o.part]??=[a,a];
+      range[1]=a+v.count;
+    }
     const index=o.geometry.index?.array;
     if(index) for(let k=0;k<index.length;k++) indices.push(index[k]+a);
     else for(let k=0;k<v.count;k++) indices.push(k+a);
@@ -105,6 +109,7 @@ export function merge(root) {
   for(const [name,data] of [['position',pos],['normal',normals],['color',colors]])
     geo.setAttribute(name,new T.Float32BufferAttribute(data,3));
   geo.setIndex(indices);
+  geo.userData.parts=parts;
   return geo;
 }
 export function clean() { shapes.clear() }

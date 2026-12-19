@@ -22,7 +22,7 @@ export function terminal(root,pc) {
   return function paint(t,dx,dy,mood,display) {
     const blink=t%5>4.77||t%5>4.338&&t%5<4.441;
     const px=Math.round(dx*35),py=Math.round(dy*20);
-    const key=display?'demo'+(display.image?'doopoo':display.step):[px,py,blink,mood].join();
+    const key=display?'demo'+(display.image?display.image.src:display.step):[px,py,blink,mood].join();
     if(previous===key)return;
     previous=key;
     const c=ctx;

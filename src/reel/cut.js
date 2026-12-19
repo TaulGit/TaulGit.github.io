@@ -65,7 +65,7 @@ function drawWorld(n){
 }
 const path=['boundary','lane','bead','archive'];
 const scenes=[
- [0,'intro'],[4,'trip'],[10,'phone'],[16,'creation'],[20,'boundary'],[24,'lane'],[27.5,'bead'],[30.5,'archive'],[33.5,'end']
+ [0,'intro'],[4,'creation'],[8,'phone'],[14,'trip'],[20,'boundary'],[24,'lane'],[27.5,'bead'],[30.5,'archive'],[33.5,'end']
 ];
 export async function paint(n){
  const t=n/rate;
@@ -105,7 +105,7 @@ export async function paint(n){
  }else if(isCity){
   drawWorld(n);
   bg('#fff1cb','#ffbb62');const ink='#5b2b11';
-  handle(1,ink,'WUHAN    /    武汉');
+  handle(3,ink,'WUHAN    /    武汉');
   c.save();c.shadowColor='#99431a55';c.shadowBlur=29;c.shadowOffsetY=30;
   c.drawImage(wuhan,441+80*(1-out(a*2)),96,858,581);c.restore();
   fadeTitle('RouteAI',67,213,90,a,ink,740);
@@ -143,7 +143,7 @@ export async function paint(n){
   c.shadowColor='transparent';photo(v,-w/2,-h/2,w,h,34);
   c.restore();
  }else if(id==='creation'){
-  bg('#13102a','#24756a');handle(3,white,'AI VIDEO    /    团队项目');
+  bg('#13102a','#24756a');handle(1,white,'AI VIDEO    /    团队项目');
   c.save();c.translate(920+136*(1-out(a/.7)),345);c.rotate(-.043+.012*a);
   const m=1+.06*ease(a/3.8);
   c.scale(m,m);c.shadowColor='#0b102b9e';c.shadowBlur=38;c.shadowOffsetY=31;

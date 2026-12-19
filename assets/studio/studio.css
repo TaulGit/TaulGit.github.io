@@ -759,3 +759,38 @@
  #assistant .chapters{margin-top:6px}
  #assistant .chapters button{min-height:40px}
 }
+
+/* Archive prints with their original 3D badges. */
+.collection{grid-template-columns:minmax(0,1.13fr) minmax(0,1fr)}
+.collection .tools-panel{gap:clamp(20px,2vw,31px)}
+.collection .tool-text p+p{margin-top:7px;min-height:0}
+.tool-text>div{min-height:16.5em}
+.collection .tool-text li{margin:0}
+.honors .trophies{width:100%}
+.honor-shot{display:block;position:relative;width:94%;max-width:414px;aspect-ratio:1.84;margin:5px auto 33px;transform:rotate(-2.6deg);border:7px solid white;border-radius:18px;background:#0a327f;box-shadow:0 19px 36px #0618534f,0 4px 10px #00123825;cursor:zoom-in;transition:transform .46s cubic-bezier(.21,.83,.22,1)}
+.honor-shot.credential{transform:rotate(2.2deg)}
+.honor-shot.summit{background:linear-gradient(165deg,#00288b,#0d398e)}
+.honor-shot:is(:hover,:focus-visible){transform:translateY(-3px) rotate(0)}
+.honor-shot img.proof{animation:none;filter:none;position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:11px;margin:0}
+.honor-shot.credential img.proof{object-position:50% 58%}
+.honor-shot.summit img.proof{object-fit:contain;object-position:50% 42%}
+.honor-shot img.insignia{position:absolute;bottom:-12%;right:-12%;width:35%;height:auto;margin:0;filter:drop-shadow(0 8px 8px #12275357)}
+.honor-shot .icon{position:absolute;right:9px;top:9px;background:#1024419e;border-radius:50%;color:white;width:29px;height:29px;padding:6px}
+.honor-shot:focus-visible{outline:3px solid white;outline-offset:6px}
+.collection .prize-tabs button{white-space:nowrap}
+@media(max-width:1030px){
+ .collection{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .collection .prize-tabs button{min-width:54px;padding-inline:12px}
+ .honor-shot{margin-bottom:27px}
+}
+@media(max-width:760px){
+ .collection{grid-template-columns:minmax(0,1fr)}
+ .collection .tools-panel{padding:23px 21px;gap:20px}
+ .tool-text>div{min-height:16em}
+ .honor-shot{width:91%;border-width:5px}
+ .collection .honors{padding-inline:21px}
+}
+@media(max-width:360px){
+ .collection .prize-tabs button{font-size:.77rem;padding-inline:9px}
+ .collection .tools-panel,.collection .honors{padding-inline:16px}
+}

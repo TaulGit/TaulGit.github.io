@@ -11,6 +11,10 @@ const geometry=sight
  :(city?(await import('./wuhan.js')).makeCity():makeModel()).geometry;
 const {position,normal}=geometry.attributes;
 const count=position.count, indices=geometry.index.array;
+for(const [key,data] of Object.entries(geometry.attributes)){
+  const value=data.array.findIndex(n=>!Number.isFinite(n));
+  if(value>=0)throw Error('Invalid '+key+' at vertex '+Math.floor(value/data.itemSize));
+}
 console.log(count, 'vertices,',indices.length/3,'triangles');
 const N=768, total=96, density=sight?105:64;
 const x=new Float32Array(count), y=x.slice(),z=x.slice(), depth=new Float32Array(N*N);

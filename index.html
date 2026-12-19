@@ -59,10 +59,12 @@
   <link rel="stylesheet" href="assets/research/atlas.css">
   <script type="module" src="assets/sky/home.js"></script>
   <script type="module" src="assets/studio/studio.js"></script>
+  <script type="module" src="assets/sky/contours.js"></script>
   <script type="module" src="assets/research/research.js"></script>
   <script type="module" src="assets/research/atlas.js"></script>
 </head>
 <body>
+  <canvas id="contours" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main-content">跳到主要内容</a>
   <header id="header">
     <nav aria-label="主导航">
@@ -103,7 +105,7 @@
         </div>
       </div>
       <div id="stage" role="group" aria-label="云上工作室 3D 浮岛">
-        <picture class="poster"><source media="(max-width: 760px)" srcset="assets/sky/island-small.webp"><img fetchpriority="high" loading="lazy" width="1320" height="1320" src="assets/sky/island.webp" alt="橘猫趴在一台微笑的复古电脑上，旁边有掌机、风力发电机和红色信箱。"></picture>
+        <picture class="poster"><source media="(max-width: 760px)" srcset="assets/sky/island-small.webp"><img fetchpriority="high" loading="lazy" width="1320" height="1320" src="assets/sky/island.webp" alt="汤圆趴在一台微笑的复古电脑上，旁边有掌机、风力发电机和红色信箱。"></picture>
         <canvas id="world" aria-label="拖动旋转浮岛，方向键调整视角，回车进入探索" role="button"></canvas>
         <div class="spots">
           <a class="spot game" data-point="game" href="#games"><svg aria-hidden="true" class="icon Gamepad2"><use href="#i-Gamepad2"/></svg>游戏作品</a>
@@ -141,7 +143,7 @@
         </div>
         <div class="tour-card" hidden aria-live="polite"></div>
         <nav aria-label="岛上地点" class="dock">
-          <button data-point="pc"><svg aria-hidden="true" class="icon Monitor"><use href="#i-Monitor"/></svg>电脑</button><button data-point="game"><svg aria-hidden="true" class="icon Gamepad2"><use href="#i-Gamepad2"/></svg>掌机</button><button data-point="fan"><svg aria-hidden="true" class="icon Wind"><use href="#i-Wind"/></svg>风机</button><button data-point="mail"><svg aria-hidden="true" class="icon Mail"><use href="#i-Mail"/></svg>信箱</button><button data-point="camp"><svg aria-hidden="true" class="icon TentTree"><use href="#i-TentTree"/></svg>营地</button><button data-point="pet"><svg aria-hidden="true" class="icon Cat"><use href="#i-Cat"/></svg>橘猫</button>
+          <button data-point="pc"><svg aria-hidden="true" class="icon Monitor"><use href="#i-Monitor"/></svg>电脑</button><button data-point="game"><svg aria-hidden="true" class="icon Gamepad2"><use href="#i-Gamepad2"/></svg>掌机</button><button data-point="fan"><svg aria-hidden="true" class="icon Wind"><use href="#i-Wind"/></svg>风机</button><button data-point="mail"><svg aria-hidden="true" class="icon Mail"><use href="#i-Mail"/></svg>信箱</button><button data-point="camp"><svg aria-hidden="true" class="icon TentTree"><use href="#i-TentTree"/></svg>营地</button><button data-point="pet"><svg aria-hidden="true" class="icon Cat"><use href="#i-Cat"/></svg>汤圆</button>
         </nav>
       </section>
     </section>
@@ -153,42 +155,45 @@
             <h2 id="work-h">精选作品</h2>
           </div>
           <nav class="contents" aria-label="作品目录">
-            <a href="#routeai">RouteAI</a>
-            <a href="#assistant">出差助手</a>
             <a href="#doopoo">Doopoo</a>
+            <a href="#assistant">出差助手</a>
+            <a href="#routeai">RouteAI</a>
             <a href="#games">游戏放映厅</a>
           </nav>
         </div>
-        <article class="feature trip-map enter" id="routeai">
+        <article class="feature doopoo enter" id="doopoo">
           <div class="script">
-            <div class="kicker"><b>01</b>旅行规划 · 个人项目</div>
-            <h3>RouteAI</h3>
-            <p class="hook">行程排到一半，明天接着聊。</p>
-            <p>先问时间和预算，再排路线等你确认。关掉页面，下次还能接着改。</p>
-            <div class="proof"><div><strong>17<small>/17</small></strong>离线场景通过</div><div><strong>109<small>/109</small></strong>检查项通过</div></div>
-            <a href="portfolio/routeai.html#recording" class="go">看五步回放 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
-            <a href="https://github.com/TaulGit/Route-AI" class="aside-link" target="_blank" rel="noopener noreferrer">源码 <svg aria-hidden="true" class="icon GitHub"><use href="#i-GitHub"/></svg></a>
+            <div class="kicker"><b>01</b>一往科技 · 全栈开发</div>
+            <h3>Doopoo</h3>
+            <p class="hook">从一段剧本，到一条时间轴。</p>
+            <p>在同一张画布上管理角色、分镜和剪辑。生成超时后，系统自动重试或切换模型。</p>
+            <div class="proof"><div><strong>500<small>+</small></strong>上线后日均调用</div><div><strong>85<small>%</small></strong>单次生成成功率</div></div>
+            <a href="https://doopoo.ai/" class="go" target="_blank" rel="noopener noreferrer">访问产品 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
           </div>
-          <div class="map-area">
-            <div class="skyline-note" aria-hidden="true"><b>WUHAN</b> · 30° N</div>
-            <div class="miniature">
-              <img alt="微缩武汉，黄鹤楼、户部巷和昙华林沿着橙色虚线相连，水面上驶过一艘轮船" loading="lazy" decoding="async" data-src="assets/studio/wuhan.webp" width="1440" height="980">
-              <canvas aria-hidden="true"></canvas>
-              <div class="pins" aria-label="聚焦景点" role="group" hidden>
-                <button aria-label="聚焦黄鹤楼" aria-pressed="false" type="button">01</button>
-                <button aria-label="聚焦户部巷" aria-pressed="false" type="button">02</button>
-                <button aria-label="聚焦昙华林" aria-pressed="false" type="button">03</button>
+          <div class="screen-stage">
+            <div class="monitor">
+              <div class="screen-head"><i></i><i></i><i></i><span>Doopoo <em>/</em> Workspace</span><button class="pop-desk" aria-label="放大创作界面" type="button">放大 <svg class="icon" aria-hidden="true"><use href="#i-Maximize"/></svg></button></div>
+              <div class="workspace">
+                <img data-near loading="lazy" src="assets/doopoo-platform.jpg" alt="Doopoo 原始创作界面，输入故事灵感后可以用 AI 扩写或上传剧本" width="1800" height="1140">
+                <div class="router" hidden>
+                  <div class="sim-top"><span>多模型路由 · 机制演示</span><button type="button" class="rerun">重播 <svg aria-hidden="true" class="icon RotateCcw"><use href="#i-RotateCcw"/></svg></button></div>
+                  <div class="flow">
+                    <svg viewBox="0 0 500 174" preserveAspectRatio="none" aria-hidden="true">
+                      <path id="fork-a" d="M 78 87 H247 Q267 87 267 67 V49 Q267 29 287 29 H423"/>
+                      <path id="fork-b" d="M 78 87 H247 Q267 87 267 107 V125 Q267 145 287 145 H423"/>
+                      <use class="trace ca" href="#fork-a"/><use class="trace cb" href="#fork-b"/>
+                    </svg>
+                    <div class="source"><svg aria-hidden="true" class="icon Monitor"><use href="#i-Monitor"/></svg><span>生成请求</span></div>
+                    <div class="model-a"><span>首选模型</span><b>等待</b></div>
+                    <div class="model-b"><span>备用模型</span><b>待命</b></div>
+                  </div>
+                  <p class="sim-message" role="status">收到一次生成请求</p>
+                </div>
               </div>
             </div>
-            <div class="ticket">
-              <div class="itinerary" role="group" aria-label="切换武汉行程视角">
-                <button aria-pressed="true" type="button">全程</button>
-                <button aria-pressed="false" type="button">黄鹤楼</button>
-                <button aria-pressed="false" type="button">户部巷</button>
-                <button aria-pressed="false" type="button">昙华林</button>
-              </div>
-              <p aria-live="polite" id="stop-note">武汉一日 · 预计 5 小时 45 分 · 约 130 元</p>
-              <small>离线示例 · 用时与费用为估算</small>
+            <div class="modes" role="group" aria-label="切换作品展示模式">
+              <button type="button" aria-pressed="true">创作界面</button>
+              <button type="button" aria-pressed="false">模拟故障切换 <svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
             </div>
           </div>
         </article>
@@ -221,39 +226,36 @@
           </div>
         </article>
 
-        <article class="feature doopoo enter" id="doopoo">
+        <article class="feature trip-map enter" id="routeai">
           <div class="script">
-            <div class="kicker"><b>03</b>一往科技 · 全栈开发</div>
-            <h3>Doopoo</h3>
-            <p class="hook">从一段剧本，到一条时间轴。</p>
-            <p>在同一张画布上管理角色、分镜和剪辑。生成超时后，系统自动重试或切换模型。</p>
-            <div class="proof"><div><strong>500<small>+</small></strong>上线后日均调用</div><div><strong>85<small>%</small></strong>单次生成成功率</div></div>
-            <a href="https://doopoo.ai/" class="go" target="_blank" rel="noopener noreferrer">访问产品 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
+            <div class="kicker"><b>03</b>旅行规划 · 个人项目</div>
+            <h3>RouteAI</h3>
+            <p class="hook">行程排到一半，明天接着聊。</p>
+            <p>先问时间和预算，再排路线等你确认。关掉页面，下次还能接着改。</p>
+            <div class="proof"><div><strong>17<small>/17</small></strong>离线场景通过</div><div><strong>109<small>/109</small></strong>检查项通过</div></div>
+            <a href="portfolio/routeai.html#recording" class="go">看五步回放 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a>
+            <a href="https://github.com/TaulGit/Route-AI" class="aside-link" target="_blank" rel="noopener noreferrer">源码 <svg aria-hidden="true" class="icon GitHub"><use href="#i-GitHub"/></svg></a>
           </div>
-          <div class="screen-stage">
-            <div class="monitor">
-              <div class="screen-head"><i></i><i></i><i></i><span>Doopoo <em>/</em> Workspace</span><button class="pop-desk" aria-label="放大创作界面" type="button">放大 <svg class="icon" aria-hidden="true"><use href="#i-Maximize"/></svg></button></div>
-              <div class="workspace">
-                <img data-near loading="lazy" src="assets/doopoo-platform.jpg" alt="Doopoo 原始创作界面，输入故事灵感后可以用 AI 扩写或上传剧本" width="1800" height="1140">
-                <div class="router" hidden>
-                  <div class="sim-top"><span>多模型路由 · 机制演示</span><button type="button" class="rerun">重播 <svg aria-hidden="true" class="icon RotateCcw"><use href="#i-RotateCcw"/></svg></button></div>
-                  <div class="flow">
-                    <svg viewBox="0 0 500 174" preserveAspectRatio="none" aria-hidden="true">
-                      <path id="fork-a" d="M 78 87 H247 Q267 87 267 67 V49 Q267 29 287 29 H423"/>
-                      <path id="fork-b" d="M 78 87 H247 Q267 87 267 107 V125 Q267 145 287 145 H423"/>
-                      <use class="trace ca" href="#fork-a"/><use class="trace cb" href="#fork-b"/>
-                    </svg>
-                    <div class="source"><svg aria-hidden="true" class="icon Monitor"><use href="#i-Monitor"/></svg><span>生成请求</span></div>
-                    <div class="model-a"><span>首选模型</span><b>等待</b></div>
-                    <div class="model-b"><span>备用模型</span><b>待命</b></div>
-                  </div>
-                  <p class="sim-message" role="status">收到一次生成请求</p>
-                </div>
+          <div class="map-area">
+            <div class="skyline-note" aria-hidden="true"><b>WUHAN</b> · 30° N</div>
+            <div class="miniature">
+              <img alt="微缩武汉，黄鹤楼、户部巷和昙华林沿着橙色虚线相连，水面上驶过一艘轮船" loading="lazy" decoding="async" data-src="assets/studio/wuhan.webp" width="1440" height="980">
+              <canvas aria-hidden="true"></canvas>
+              <div class="pins" aria-label="聚焦景点" role="group" hidden>
+                <button aria-label="聚焦黄鹤楼" aria-pressed="false" type="button">01</button>
+                <button aria-label="聚焦户部巷" aria-pressed="false" type="button">02</button>
+                <button aria-label="聚焦昙华林" aria-pressed="false" type="button">03</button>
               </div>
             </div>
-            <div class="modes" role="group" aria-label="切换作品展示模式">
-              <button type="button" aria-pressed="true">创作界面</button>
-              <button type="button" aria-pressed="false">模拟故障切换 <svg aria-hidden="true" class="icon Play"><use href="#i-Play"/></svg></button>
+            <div class="ticket">
+              <div class="itinerary" role="group" aria-label="切换武汉行程视角">
+                <button aria-pressed="true" type="button">全程</button>
+                <button aria-pressed="false" type="button">黄鹤楼</button>
+                <button aria-pressed="false" type="button">户部巷</button>
+                <button aria-pressed="false" type="button">昙华林</button>
+              </div>
+              <p aria-live="polite" id="stop-note">武汉一日 · 预计 5 小时 45 分 · 约 130 元</p>
+              <small>离线示例 · 用时与费用为估算</small>
             </div>
           </div>
         </article>
@@ -379,14 +381,16 @@
               </div>
               <div aria-live="polite" class="tool-text">
                 <div id="tool-ai">
-                  <h4>模型训练<a href="#publications" class="text-link">看研究 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
-                  <p>给语言模型做微调，让它识别旅游文本中的地名。</p>
-                  <ul><li>PyTorch</li><li>LoRA</li><li>LLaMA-Factory</li><li>FAISS</li></ul>
+                  <h4>模型训练<a href="#papers" class="text-link">看研究 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
+                  <p>在 SynRA-NER 中，我用 HanLP 提取句法信息，从训练集检索相似例句，再用 LoRA 对 Qwen3-8B 做监督微调，让模型识别中文实体。</p>
+                  <p>在三个数据集上做消融实验，分别移除句法和检索模块，对比 F1。</p>
+                  <ul><li>LLaMA-Factory</li><li>LoRA · r=8</li><li>3 轮训练</li><li>FAISS</li></ul>
                 </div>
                 <div id="tool-code" hidden>
-                  <h4>应用开发<a href="#routeai" class="text-link">看 RouteAI <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
-                  <p>把对话、工具调用和中断恢复接进同一条旅行规划流程。</p>
-                  <ul><li>LangGraph</li><li>FastAPI</li><li>TypeScript</li><li>React</li></ul>
+                  <h4>应用开发<a href="#doopoo" class="text-link">看 Doopoo <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
+                  <p>我参与 Doopoo AI 漫剧平台的全栈开发，把剧本、分镜和剪辑串到同一条时间轴上。</p>
+                  <p>我负责多模型调度，生成超时自动重试，服务故障时切到备用模型。上线后日均调用超过 500 次。</p>
+                  <ul><li>React</li><li>TypeScript</li><li>多模型路由</li><li>故障切换</li></ul>
                 </div>
                 <div id="tool-data" hidden>
                   <h4>数据与检索<a href="#publications" class="text-link">看图谱 <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg></a></h4>
@@ -403,24 +407,36 @@
             <article class="honors enter" data-switch>
               <div aria-live="polite" class="trophies">
                 <div id="prize-cup">
-                  <img src="assets/studio/cup.webp" alt="" loading="lazy" width="460" height="352">
+                  <button class="honor-shot competition" type="button" aria-label="放大查看正大杯答辩现场" aria-haspopup="dialog" data-photo="正大杯答辩现场">
+                    <img class="proof" src="assets/studio/competition.webp" alt="正大杯答辩现场" loading="lazy" decoding="async">
+                    <img class="insignia" src="assets/studio/cup.webp" alt="" loading="lazy" width="460" height="352">
+                    <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg>
+                  </button>
                   <h4>正大杯 · 全国三等奖</h4>
                   <p>美国大学生数学建模竞赛 H 奖<br>福建省「互联网+」铜奖</p>
                 </div>
                 <div id="prize-cap" hidden>
-                  <img src="assets/studio/cap.webp" alt="" loading="lazy" width="460" height="352">
+                  <button class="honor-shot credential" type="button" aria-label="放大查看软件设计师资格证书" aria-haspopup="dialog" data-photo="软件设计师资格证书">
+                    <img class="proof" src="assets/studio/credential.webp" alt="软件设计师资格证书" loading="lazy" decoding="async">
+                    <img class="insignia" src="assets/studio/cap.webp" alt="" loading="lazy" width="460" height="352">
+                    <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg>
+                  </button>
                   <h4>6 次奖学金</h4>
-                  <p>中级软件设计师 · 美术业余九级<br>英语六级 · 雅思 6.5</p>
+                  <p>软件设计师（中级） · 音乐业余九级<br>CET6 566 分 · 雅思 6.5</p>
                 </div>
                 <div id="prize-heart" hidden>
-                  <img src="assets/studio/heart.webp" alt="" loading="lazy" width="460" height="352">
+                  <button class="honor-shot summit" type="button" aria-label="放大查看2025 世界互联网大会乌镇峰会现场" aria-haspopup="dialog" data-photo="2025 世界互联网大会乌镇峰会现场">
+                    <img class="proof" src="assets/studio/summit.webp" alt="2025 世界互联网大会乌镇峰会现场" loading="lazy" decoding="async">
+                    <img class="insignia" src="assets/studio/heart.webp" alt="" loading="lazy" width="460" height="352">
+                    <svg aria-hidden="true" class="icon ArrowUpRight"><use href="#i-ArrowUpRight"/></svg>
+                  </button>
                   <h4>600+ 小时</h4>
                   <p>世界互联网大会乌镇峰会志愿者<br>三星级志愿者 · 优秀共青团员</p>
                 </div>
               </div>
-              <div class="prize-tabs" role="group" aria-label="切换荣誉">
+              <div class="prize-tabs" role="group" aria-label="切换荣誉照片与介绍">
                 <button type="button" aria-controls="prize-cup" aria-pressed="true">竞赛</button>
-                <button type="button" aria-controls="prize-cap" aria-pressed="false">学业</button>
+                <button type="button" aria-controls="prize-cap" aria-pressed="false">学业与证书</button>
                 <button type="button" aria-controls="prize-heart" aria-pressed="false">志愿</button>
               </div>
             </article>

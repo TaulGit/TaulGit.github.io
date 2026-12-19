@@ -6,12 +6,12 @@
 
 | 入口 | 内容 |
 | --- | --- |
-| `#island-pc` | 在复古显示器上逐步查看 RouteAI 离线执行记录，切换到 Doopoo 界面 |
+| `#island-pc` | 在复古显示器上切换 Doopoo、出差助手和 RouteAI 离线执行记录 |
 | `#island-game` | 游戏创作与试玩入口 |
 | `#island-fan` | 学术成果 |
 | `#island-mail` | 联系方式 |
 | `#island-camp` | 个人经历与技能 |
-| `#island-pet` | 橘猫互动 |
+| `#island-pet` | 汤圆的 3D 近景，可切换正脸、摸头或打开相册 |
 
 ## 本地运行
 
@@ -74,6 +74,13 @@ npm run build
 模型由 `src/sights.js` 中的几何体搭建，景物位置和比例经过艺术化处理。造型参考了[西湖](https://commons.wikimedia.org/wiki/File%3AWest_Lake%2C_Hangzhou_2025.jpg)、[三坊七巷](https://www.ccdi.gov.cn/yaowen/201709/t20170918_149579.html)、[鼓浪屿八卦楼](https://news.xmnn.cn/xmxw/202402/t20240207_126981.html)、[武夷山](https://www.forestry.gov.cn/c/www/lcdt/581151.jhtml)、[千岛湖](https://ywhz.hangzhou.com.cn/hssj/content/content_6219286.htm)、[永定土楼](https://tulou.com.cn/abouttulou.html)、[乌镇](https://www.ewuzhen.com/strategy/detail/201904037951888)和[天台山](https://www.ttsly.com.cn/ttgk.jhtml)的公开资料。
 
 在 `src` 安装下文的 Node 依赖及 Chrome 后，运行 `npm run sights` 重建模型包、环境光遮蔽数据和两种分辨率的预览图。可用 `npm run sights -- xihu lanes` 只重制指定场景。交互代码在 `assets/research/atlas.js` 和 `viewer.js`。
+
+## 汤圆与相片
+
+- `src/computer.js` 生成头部、耳廓、胸腹、前爪和尾巴。脸部按照汤圆的眼距与鼻尖定位。`src/scene.js` 在同一批网格上完成毛色映射、眨眼、呼吸和摸头回应。修改几何后先运行烘焙，再打包。
+- 已包含网页使用的纹理和脱敏照片。原始照片不进入仓库。可用 Node.js 和 sharp 运行 `node src/reel/tangyuan.cjs 正脸照 睡姿照` 重建两张纹理。采样区域只适用于原拍摄角度。
+- `node src/reel/honors.cjs 透明猫贴纸 答辩照 证书照 峰会照 蹲坐照 抬头照 睡姿照` 按本次原片的像素坐标覆盖隐私区域，再导出扁平 WebP。替换原片需重新标注并复查。
+- 启动本地服务后运行 `node src/reel/island.cjs`，用 Chrome、Playwright 和 sharp 导出昼夜首帧和分享封面。`SITE_URL` 设置本地服务地址，默认使用 8000 端口。
 
 ## 重制短片与静态预览
 

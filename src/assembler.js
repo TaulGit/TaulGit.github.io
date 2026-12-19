@@ -8,7 +8,7 @@ export async function assemble(city,lighting){
   shade(geometry,ao);
   const arrays={index:geometry.index.array};
   for(const [key,value] of Object.entries(geometry.attributes))arrays[key]=value.array;
-  return {arrays,anchors};
+  return {arrays,anchors,parts:geometry.userData.parts};
 }
 
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope) {
